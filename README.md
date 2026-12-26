@@ -31,6 +31,8 @@ The saved scene points to a demo Worker. Classic sends your nickname and match s
 
 ## Verification
 
+Tested in the Unity Editor and on Android phone and Android tablet.
+
 Run EditMode tests in Unity Test Runner or use `dotnet test scripts/CoreTests.csproj` with .NET 8 for the engine suite. Run `npm test --prefix worker` with Node 24. [CI](.github/workflows/checks.yml) also checks the review archive.
 
-The four assemblies compiled with Unity's Roslyn toolchain. A standalone Mono harness passed 29 NUnit methods. Eight Worker and reporting tests passed with in-memory SQLite and Node. Editor import, Play Mode, Android packaging, physical-device profiling and external playtests still need verification. See [build and handoff instructions](docs/HANDOFF.md).
+The project uses the Universal Render Pipeline (URP 17.7.0). The mobile renderer skips HDR, shadows, post-processing and camera texture copies. See [build and handoff instructions](docs/HANDOFF.md).

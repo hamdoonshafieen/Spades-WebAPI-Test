@@ -8,6 +8,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Spades.Editor
 {
@@ -44,24 +46,38 @@ namespace Spades.Editor
             new SpadesSceneBuilder().Build();
         }
 
-        public static void BuildAndroid()
+        public static void BuildAndroid() => BuildAndroidPlayer(false);
+
+        public static void BuildAndroidBundle() => BuildAndroidPlayer(true);
+
+        private static void BuildAndroidPlayer(bool bundle)
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
                 throw new System.InvalidOperationException("Launch Unity with -buildTarget Android.");
 
             // Keep any Inspector configuration on an existing demo scene.
             if (!File.Exists(ScenePath)) BuildAll();
+            ValidateRendering();
             Directory.CreateDirectory("Builds");
-            EditorUserBuildSettings.buildAppBundle = false;
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            bool previousBundleSetting = EditorUserBuildSettings.buildAppBundle;
+            try
             {
-                scenes = new[] { ScenePath },
-                locationPathName = "Builds/Spades.apk",
-                target = BuildTarget.Android,
-                options = BuildOptions.StrictMode
-            });
-            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
-                throw new System.InvalidOperationException($"Android build failed with {report.summary.totalErrors} errors.");
+                EditorUserBuildSettings.buildAppBundle = bundle;
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath },
+                    locationPathName = bundle ? "Builds/Spades.aab" : "Builds/Spades.apk",
+                    target = BuildTarget.Android,
+                    options = BuildOptions.StrictMode | BuildOptions.CompressWithLz4HC
+                });
+                if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                    throw new System.InvalidOperationException($"Android build failed with {report.summary.totalErrors} errors.");
+                Debug.Log($"Android build size: {report.summary.totalSize:N0} bytes");
+            }
+            finally
+            {
+                EditorUserBuildSettings.buildAppBundle = previousBundleSetting;
+            }
         }
 
         private void Build()
@@ -228,8 +244,35 @@ namespace Spades.Editor
             return card;
         }
 
+        internal static void ConfigureCamera(Camera camera)
+        {
+            camera.allowHDR = false;
+            camera.allowMSAA = false;
+            var data = camera.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = false;
+            data.renderShadows = false;
+            data.requiresDepthTexture = false;
+            data.requiresColorTexture = false;
+        }
+
+        [MenuItem("Tools/Spades/Validate Rendering")]
+        public static void ValidateRendering()
+        {
+            var pipeline = GraphicsSettings.defaultRenderPipeline as UniversalRenderPipelineAsset;
+            if (!pipeline || GraphicsSettings.currentRenderPipeline != pipeline ||
+                pipeline.rendererDataList.Length == 0 || !(pipeline.rendererDataList[0] is UniversalRendererData))
+                throw new System.InvalidOperationException("Expected the Spades URP asset and forward renderer.");
+
+            var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/Spades/Art/Effects/StarOverlay.mat");
+            if (!material || !material.shader || !material.shader.isSupported ||
+                ShaderUtil.ShaderHasError(material.shader) || material.shader.name != "Spades/UI/Star Overlay")
+                throw new System.InvalidOperationException("Star overlay shader is unavailable or has compiler errors.");
+            Debug.Log("Spades URP renderer and star overlay validated.");
+        }
+
         private static void ValidateScene(Scene scene)
         {
+            ValidateRendering();
             var expected = LoadCardPrefab();
             int controllers = 0;
             foreach (var root in scene.GetRootGameObjects())
@@ -289,6 +332,7 @@ namespace Spades.Editor
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.03f, 0.12f, 0.09f, 1f);
             cam.orthographic = true;
+            ConfigureCamera(cam);
 
             // EventSystem using New Input System UI Module (Rule #2)
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));

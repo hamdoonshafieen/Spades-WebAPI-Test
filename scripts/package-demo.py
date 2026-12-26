@@ -12,7 +12,8 @@ FILES = (
     "worker/schema.sql", "worker/wrangler.example.toml",
 )
 PATTERNS = (
-    "docs/*.md", "Assets/*.meta", "Assets/Spades/**/*", "Assets/Resources/**/*",
+    "docs/*.md", "Assets/*.meta", "Assets/DefaultVolumeProfile.asset",
+    "Assets/UniversalRenderPipelineGlobalSettings.asset", "Assets/Spades/**/*", "Assets/Resources/**/*",
     "Assets/Plugins/Demigiant.meta", "Assets/Plugins/Demigiant/DOTween.meta",
     "Assets/Plugins/Demigiant/DOTween/**/*",
     "ProjectSettings/*.asset", "ProjectSettings/ProjectVersion.txt",

@@ -6,32 +6,40 @@ Shader "Spades/UI/Star Overlay"
     }
     SubShader
     {
-        Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
         Cull Off
         ZWrite Off
         ZTest [unity_GUIZTestMode]
         Blend SrcAlpha OneMinusSrcAlpha
         Pass
         {
-            CGPROGRAM
+            HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #include "UnityCG.cginc"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float2 uv : TEXCOORD0;
+                half4 color : COLOR;
+            };
+
             struct Varyings
             {
                 float4 position : SV_POSITION;
                 float2 uv : TEXCOORD0;
-                fixed4 color : COLOR;
+                half4 color : COLOR;
             };
-            Varyings vert(appdata_full v)
+            Varyings vert(Attributes v)
             {
                 Varyings o;
-                o.position = UnityObjectToClipPos(v.vertex);
-                o.uv = v.texcoord.xy;
+                o.position = TransformObjectToHClip(v.positionOS.xyz);
+                o.uv = v.uv;
                 o.color = v.color;
                 return o;
             }
-            fixed4 frag(Varyings input) : SV_Target
+            half4 frag(Varyings input) : SV_Target
             {
                 // Each quad spans one UV unit, separated by a one-unit guard band.
                 float kind = floor(input.uv.x * 0.5);
@@ -66,9 +74,9 @@ Shader "Spades/UI/Star Overlay"
                     mask = 1.0 - smoothstep(0.83, 1.0, max(p.x, p.y));
                 else if (kind == 4.0)
                     mask = 1.0 - smoothstep(0.52, 1.0, p.x + p.y);
-                return fixed4(input.color.rgb, input.color.a * mask);
+                return half4(input.color.rgb, input.color.a * mask);
             }
-            ENDCG
+            ENDHLSL
         }
     }
 }

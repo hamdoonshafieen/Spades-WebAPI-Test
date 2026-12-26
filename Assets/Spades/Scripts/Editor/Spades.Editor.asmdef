@@ -5,6 +5,8 @@
         "Spades.Core",
         "Spades.Runtime",
         "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
         "Unity.InputSystem"
     ],
     "includePlatforms": [
