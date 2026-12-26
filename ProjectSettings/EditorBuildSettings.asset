@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Spades/Scenes/Spades.unity
+    guid: ed0b1c1540da514e29bba9069512f908
   m_configObjects: {}

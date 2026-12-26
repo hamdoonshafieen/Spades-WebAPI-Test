@@ -1,0 +1,21 @@
+{
+    "name": "Spades.Editor",
+    "rootNamespace": "Spades.Editor",
+    "references": [
+        "Spades.Core",
+        "Spades.Runtime",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

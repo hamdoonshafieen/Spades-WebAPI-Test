@@ -1,0 +1,341 @@
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Spades.Runtime
+{
+    // Draw into the existing white panel sprite's batch. No decorative child raycast targets.
+    [RequireComponent(typeof(Image))]
+    public sealed class TableSkin : BaseMeshEffect, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        public enum Style { Button, Primary, Sheet, Input, Hud, Seat, Play, Quick, Trophy, Turn }
+        [SerializeField] private Style _style;
+        [SerializeField] private int _seat;
+        [SerializeField] private Button _button;
+        private static readonly Color32 Ink = new Color32(7, 16, 39, 255);
+        private static readonly Color32 Gold = new Color32(255, 213, 111, 255);
+        private static readonly Color32 Mint = new Color32(80, 244, 202, 255);
+        private static readonly Color32 Coral = new Color32(255, 130, 122, 255);
+        private static readonly Vector2 UV = new Vector2(0.5f, 0.5f);
+        private Tween _press;
+        private bool _held;
+
+        public void Configure(Style style, Button button = null, int seat = 0)
+        {
+            _style = style;
+            _button = button;
+            _seat = seat;
+            graphic.SetVerticesDirty();
+        }
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (_button == null || !_button.IsInteractable() || e.button != PointerEventData.InputButton.Left) return;
+            _held = true;
+            _press?.Kill();
+            _press = transform.DOScale(0.94f, 0.065f).SetEase(Ease.OutQuad);
+        }
+
+        public void OnPointerExit(PointerEventData e) => Release();
+        public void OnPointerUp(PointerEventData e) => Release();
+
+        private void Release()
+        {
+            if (!_held) return;
+            _held = false;
+            _press?.Kill();
+            _press = transform.DOScale(1f, 0.21f).SetEase(Ease.OutBack);
+        }
+
+        protected override void OnDisable()
+        {
+            _press?.Kill();
+            _press = null;
+            _held = false;
+            if (_button != null) transform.localScale = Vector3.one;
+            base.OnDisable();
+        }
+
+        public override void ModifyMesh(VertexHelper mesh)
+        {
+            if (!IsActive()) return;
+            mesh.Clear();
+            Rect r = graphic.rectTransform.rect;
+            Vector2 p = r.center;
+            Vector2 h = r.size * 0.5f;
+            if (h.x < 8 || h.y < 8) return;
+            bool gold = _style == Style.Primary || _style == Style.Play;
+            bool sheet = _style == Style.Sheet;
+            bool seat = _style == Style.Seat;
+            float radius = Mathf.Min(h.y, sheet ? 40 : seat || _style == Style.Turn ? 54 : 26);
+            Color32 accent = _seat % 2 == 0 ? Mint : Coral;
+            if (_style == Style.Turn)
+            {
+                // Side markers remain clear of the portrait, name and emote bubble.
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector2 marker = p + Vector2.right * side * (h.x + 12);
+                    TurnGem(mesh, marker);
+                }
+                Outline(mesh, p, h, radius, 5, Gold);
+                Outline(mesh, p, h + Vector2.one * 5, radius + 5, 5, new Color32(255, 189, 60, 76));
+                return;
+            }
+            bool recessed = _style == Style.Input;
+            Color32 top = gold ? new Color32(255, 230, 129, 255) : new Color32(52, 104, 139, 255);
+            Color32 bottom = gold ? new Color32(255, 157, 38, 255) : new Color32(25, 54, 97, 255);
+            Color32 edge = gold ? new Color32(255, 247, 181, 255) : new Color32(97, 164, 194, 255);
+            if (sheet || seat || recessed || _style == Style.Hud)
+            {
+                top = recessed ? Ink : new Color32(24, 56, 88, 255);
+                bottom = recessed ? new Color32(18, 43, 63, 255) : Ink;
+                edge = seat ? accent : sheet ? Gold : new Color32(56, 120, 143, 255);
+            }
+            float depth = gold ? 9 : 5;
+            // Edge strips avoid painting two hidden full-size layers behind every sheet.
+            Outline(mesh, p + Vector2.down * (depth + 4), h, radius, depth + 4, new Color32(1, 7, 23, 105));
+            Outline(mesh, p + Vector2.down * depth, h, radius, depth, gold ? new Color32(166, 73, 21, 255) : Ink);
+            Rounded(mesh, p, h, radius, bottom, top);
+            Outline(mesh, p, h, radius, sheet || seat ? 3 : 2, edge);
+            if (sheet)
+            {
+                Outline(mesh, p, h - Vector2.one * 10, radius - 10, 1.6f, new Color32(255, 213, 111, 80));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector2 q = p + new Vector2(side * (h.x - 59), h.y - 55);
+                    Diamond(mesh, q, 10, Gold);
+                    Diamond(mesh, q + Vector2.right * side * 20, 4, Mint);
+                }
+            }
+            if (_style == Style.Hud)
+            {
+                Vector2 left = new Vector2(r.xMin, p.y);
+                TeamTrack(mesh, left + Vector2.right * 116, _us, Mint);
+                TeamTrack(mesh, left + Vector2.right * 341, _them, Coral);
+                Rounded(mesh, left + Vector2.right * 228, new Vector2(1, 41), 1, edge);
+                Rounded(mesh, left + Vector2.right * 452, new Vector2(1, 41), 1, edge);
+                for (int i = 0; i < _tricks; i++)
+                {
+                    Vector2 pip = left + new Vector2(544 + (i - _tricks / 2) * 12, -48);
+                    ScorePip(mesh, pip, i < _completed);
+                }
+            }
+            if (seat) PortraitFrame(mesh, p + Vector2.left * (h.x - 53), accent);
+            if (_style == Style.Play)
+            {
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var q = p + Vector2.right * side * (h.x - 67);
+                    Diamond(mesh, q, 11, Ink);
+                    Diamond(mesh, q + Vector2.left * side * 24, 5, Ink);
+                }
+            }
+            if (_style == Style.Quick || _style == Style.Trophy)
+            {
+                var q = p + Vector2.left * (h.x - 49);
+                MenuIconBadge(mesh, q, _style == Style.Quick ? Mint : Gold);
+                if (_style == Style.Quick) QuickIcon(mesh, q);
+                else TrophyIcon(mesh, q);
+            }
+        }
+
+        private float _us, _them;
+        private int _completed;
+
+        private int _tricks = 13;
+
+        public void SetProgress(int us, int them, int target, int completed, int tricks)
+        {
+            float a = Mathf.Clamp01(us / (float)target);
+            float b = Mathf.Clamp01(them / (float)target);
+            if (_us == a && _them == b && _completed == completed && _tricks == tricks) return;
+            _tricks = tricks;
+            _us = a;
+            _them = b;
+            _completed = completed;
+            graphic.SetVerticesDirty();
+        }
+
+        private static void TeamTrack(VertexHelper mesh, Vector2 center, float progress, Color32 tint)
+        {
+            Rounded(mesh, center, new Vector2(102, 64), 21,
+                new Color32(tint.r, tint.g, tint.b, 5), new Color32(tint.r, tint.g, tint.b, 40));
+            Vector2 track = center + Vector2.down * 48;
+            Rounded(mesh, track, new Vector2(84, 5), 5, Ink);
+            if (progress <= 0) return;
+            float width = 84 * progress;
+            Rounded(mesh, track + Vector2.left * (84 - width), new Vector2(width, 4), 4, tint);
+            Disc(mesh, track + Vector2.right * (2 * width - 84), 5, Color.white);
+        }
+
+        private static void PortraitFrame(VertexHelper m, Vector2 p, Color32 accent)
+        {
+            Disc(m, p, 43, accent);
+            Disc(m, p, 40, Ink);
+        }
+
+        private static void MenuIconBadge(VertexHelper m, Vector2 p, Color32 accent)
+        {
+            // Layered enamel and a fine double rim make the small symbol feel like a game token.
+            Disc(m, p + Vector2.down * 2.2f, 29, new Color32(1, 8, 24, 150));
+            Disc(m, p, 28, new Color32(accent.r, accent.g, accent.b, 80));
+            Disc(m, p, 25, new Color32(6, 19, 36, 255));
+            Disc(m, p, 22, new Color32(19, 48, 69, 255));
+            Outline(m, p, new Vector2(24, 24), 24, 1.2f,
+                new Color32(accent.r, accent.g, accent.b, 210));
+            Outline(m, p, new Vector2(20, 20), 20, 0.8f,
+                new Color32(255, 255, 255, 34));
+            // Four tiny orbit studs give the badge a crafted, collectible feel.
+            Disc(m, p + new Vector2(-17, 17), 1.35f, accent);
+            Disc(m, p + new Vector2(17, 17), 1.35f, accent);
+            Diamond(m, p + new Vector2(-17, -17), 1.6f,
+                new Color32(accent.r, accent.g, accent.b, 210));
+            Diamond(m, p + new Vector2(17, -17), 1.6f,
+                new Color32(accent.r, accent.g, accent.b, 210));
+            Rounded(m, p + new Vector2(-4, 17), new Vector2(8, 0.8f), 0.8f,
+                new Color32(255, 255, 255, 100));
+        }
+
+        private static void QuickIcon(VertexHelper m, Vector2 p)
+        {
+            Vector2 high = p + new Vector2(7, 19);
+            Vector2 low = p + new Vector2(-6, -19);
+            Polygon(m, new[] { high, p + new Vector2(-14, -3), p + new Vector2(1, -3) }, Mint);
+            Polygon(m, new[] { low, p + new Vector2(14, 3), p + new Vector2(-1, 3) }, Gold);
+            Diamond(m, p + new Vector2(-14, 12), 3, Color.white);
+        }
+
+        private static void TrophyIcon(VertexHelper m, Vector2 p)
+        {
+            Color32 shadow = new Color32(180, 103, 30, 255);
+            Color32 gold = new Color32(255, 213, 111, 255);
+            Color32 shine = new Color32(255, 246, 190, 255);
+            // Curved handles and a tapered bowl give the trophy a recognizable silhouette.
+            Outline(m, p + new Vector2(-12, 8), new Vector2(7, 8), 6, 2.2f, shadow);
+            Outline(m, p + new Vector2(12, 8), new Vector2(7, 8), 6, 2.2f, shadow);
+            Outline(m, p + new Vector2(-12, 8), new Vector2(6, 7), 5, 1.7f, gold);
+            Outline(m, p + new Vector2(12, 8), new Vector2(6, 7), 5, 1.7f, gold);
+            Polygon(m, new[]
+            {
+                p + new Vector2(-11, 17), p + new Vector2(11, 17),
+                p + new Vector2(8, -1), p + new Vector2(3, -5), p + new Vector2(-3, -5),
+                p + new Vector2(-8, -1)
+            }, shadow);
+            Polygon(m, new[]
+            {
+                p + new Vector2(-9, 16), p + new Vector2(9, 16),
+                p + new Vector2(6.5f, 0), p + new Vector2(2.5f, -3),
+                p + new Vector2(-2.5f, -3), p + new Vector2(-6.5f, 0)
+            }, gold);
+            Polygon(m, new[]
+            {
+                p + new Vector2(-6, 14), p + new Vector2(-2, 14),
+                p + new Vector2(-1, 2), p + new Vector2(-4, 1)
+            }, new Color32(255, 246, 190, 190));
+            Rounded(m, p + Vector2.down * 8, new Vector2(3, 6), 2, gold);
+            Rounded(m, p + Vector2.down * 15, new Vector2(10, 2.6f), 2.6f, shadow);
+            Rounded(m, p + Vector2.down * 14, new Vector2(9, 2.2f), 2.2f, gold);
+            // Star-shaped award mark, with laurel leaves as small side accents.
+            Star(m, p + new Vector2(0, 7), 5.1f, 2.3f, shine);
+            Diamond(m, p + new Vector2(-14, -12), 2.1f, gold);
+            Diamond(m, p + new Vector2(14, -12), 2.1f, gold);
+        }
+
+        private static void Star(VertexHelper m, Vector2 p, float outer, float inner, Color32 c)
+        {
+            Vector2[] points = new Vector2[10];
+            for (int i = 0; i < points.Length; i++)
+            {
+                float angle = (90f - i * 36f) * Mathf.Deg2Rad;
+                float radius = i % 2 == 0 ? outer : inner;
+                points[i] = p + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+            }
+            Polygon(m, points, c);
+        }
+
+        private static void Polygon(VertexHelper m, Vector2[] points, Color32 c)
+        {
+            if (points == null || points.Length < 3) return;
+            int first = m.currentVertCount;
+            m.AddVert(points[0], c, UV);
+            for (int i = 1; i < points.Length; i++) m.AddVert(points[i], c, UV);
+            for (int i = 1; i < points.Length - 1; i++) m.AddTriangle(first, first + i, first + i + 1);
+        }
+
+        private static void TurnGem(VertexHelper m, Vector2 p)
+        {
+            // A cut-gem turn marker pops from the table without covering the seat portrait.
+            Diamond(m, p + Vector2.down * 2, 12, new Color32(1, 8, 24, 190));
+            Diamond(m, p, 10.5f, new Color32(255, 190, 65, 255));
+            Diamond(m, p, 8, new Color32(255, 226, 120, 255));
+            Diamond(m, p + new Vector2(0, -0.3f), 4.2f, new Color32(20, 57, 77, 255));
+            Diamond(m, p + new Vector2(-2.3f, 2.5f), 1.6f, new Color32(255, 255, 230, 245));
+            Disc(m, p + new Vector2(0, -12.5f), 1.4f, new Color32(255, 244, 180, 210));
+        }
+
+        private static void ScorePip(VertexHelper m, Vector2 p, bool completed)
+        {
+            if (!completed)
+            {
+                Diamond(m, p, 4.5f, new Color32(44, 82, 108, 255));
+                Diamond(m, p + new Vector2(0, 0.3f), 2.5f, new Color32(75, 121, 143, 255));
+                return;
+            }
+
+            Diamond(m, p + Vector2.down * 1.3f, 5.2f, new Color32(126, 62, 27, 255));
+            Diamond(m, p, 4.8f, new Color32(255, 181, 53, 255));
+            Diamond(m, p + Vector2.up * 0.3f, 3.4f, new Color32(255, 223, 111, 255));
+            Diamond(m, p + new Vector2(-1.1f, 1.1f), 1.25f, new Color32(255, 255, 225, 245));
+        }
+
+        private static void Diamond(VertexHelper m, Vector2 p, float r, Color32 c)
+        {
+            int n = m.currentVertCount;
+            m.AddVert(p + Vector2.up * r, c, UV);
+            m.AddVert(p + Vector2.right * r, c, UV);
+            m.AddVert(p + Vector2.down * r, c, UV);
+            m.AddVert(p + Vector2.left * r, c, UV);
+            m.AddTriangle(n, n + 1, n + 2);
+            m.AddTriangle(n, n + 2, n + 3);
+        }
+
+        private static void Disc(VertexHelper m, Vector2 p, float r, Color32 c) =>
+            Rounded(m, p, Vector2.one * r, r, c);
+
+        private static void Rounded(VertexHelper m, Vector2 p, Vector2 h, float r, Color32 c) =>
+            Rounded(m, p, h, r, c, c);
+
+        private static void Outline(VertexHelper m, Vector2 p, Vector2 h, float r, float width, Color32 c) =>
+            Rounded(m, p, h, r, c, c, width);
+
+        private static void Rounded(VertexHelper m, Vector2 p, Vector2 h, float radius,
+            Color32 low, Color32 high, float stroke = 0)
+        {
+            float r = Mathf.Min(radius, Mathf.Min(h.x, h.y));
+            int n = m.currentVertCount;
+            if (stroke == 0) m.AddVert(p, Color32.Lerp(low, high, 0.5f), UV);
+            int steps = r > 20 ? 8 : 4;
+            int total = (steps + 1) * 4;
+            for (int i = 0; i <= total; i++)
+            {
+                int corner = i % total / (steps + 1);
+                float a = (corner + i % (steps + 1) / (float)steps) * Mathf.PI * 0.5f;
+                Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                Vector2 v = new Vector2((corner == 0 || corner == 3 ? 1 : -1) * (h.x - r),
+                    (corner < 2 ? 1 : -1) * (h.y - r)) + d * r;
+                var tint = Color32.Lerp(low, high, 0.5f + v.y / (2 * h.y));
+                m.AddVert(p + v, tint, UV);
+                if (stroke > 0) m.AddVert(p + v - d * stroke, tint, UV);
+                if (i == 0) continue;
+                if (stroke == 0) m.AddTriangle(n, n + i + 1, n + i);
+                else
+                {
+                    int j = n + i * 2;
+                    m.AddTriangle(j - 2, j - 1, j);
+                    m.AddTriangle(j, j - 1, j + 1);
+                }
+            }
+        }
+    }
+}

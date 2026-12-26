@@ -136,3 +136,30 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Worker dependencies, local D1 databases and development secrets
+/worker/node_modules/
+/worker/.wrangler/
+/worker/.dev.vars*
+/worker/.env*
+
+# Local workflow notes, backups and developer tools
+/.local/
+/PROJECT_RULES.md
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.pfx
+/worker/wrangler.toml
+/generated_images/
+
+# Keep the standalone Core test project, exclude local reports and output.
+!/scripts/CoreTests.csproj
+/scripts/bin/
+/scripts/obj/
+/worker/playtests*.json
