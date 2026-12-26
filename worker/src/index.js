@@ -1,5 +1,8 @@
+import { online } from "./online.js";
+export { GameRoom } from "./gameRoom.js";
+export { MatchQueue } from "./online.js";
 import { validSample, saveSample } from "./playtests.js";
-import { leaderboard, saveMatch } from "./matches.js";
+import { leaderboard, onlineRanks, saveMatch } from "./matches.js";
 import { validateMatchPayload } from "./validation.js";
 
 const CORS_HEADERS = {
@@ -26,6 +29,7 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "");
+    if (path === "/api/online") return online(request,env);
 
     if (request.method === "GET" && (path === "" || path === "/health")) {
       return jsonResponse({ ok: true, service: "spades-leaderboard-api" });
@@ -33,6 +37,9 @@ export default {
 
     if (request.method === "GET" && path === "/api/leaderboard") {
       try {
+        const mode = url.searchParams.get("online");
+        if (mode === "quick" || mode === "classic")
+          return jsonResponse({ entries: await onlineRanks(env.DB,mode) });
         return jsonResponse({ entries: await leaderboard(env.DB) });
       } catch (err) {
         console.error("Leaderboard query failed:", err);

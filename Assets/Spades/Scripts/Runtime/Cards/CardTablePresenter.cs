@@ -104,13 +104,27 @@ namespace Spades.Runtime
             cardView.ThrowTo(CardLayout.GetTrickSlotOffset(seat), CardLayout.GetTrickSlotRotation(seat));
         }
 
+        public void RestorePlay(PlayedCard play)
+        {
+            var view = _cardPool.Acquire(_trickContainer);
+            view.Setup(play.Card,_cardSprites,true,false,null);
+            view.RectTransform.anchoredPosition = CardLayout.GetTrickSlotOffset(play.Seat);
+            view.RectTransform.localRotation = Quaternion.Euler(0,0,CardLayout.GetTrickSlotRotation(play.Seat));
+            _trickViews[play.Seat] = view;
+        }
+
+        public void Land(int seat,bool broke)
+        {
+            if (!_scoreboard.gameObject.activeSelf && _trickViews[seat] != null)
+                _effects.Land(_trickViews[seat].RectTransform,broke);
+        }
+
         public IEnumerator FinishPlay(int seat, bool brokeSpades)
         {
             yield return Flight;
             _audio.Play(SpadesSfx.CardPlay, brokeSpades ? 0.48f : 0.8f);
             _hud.Refresh();
-            if (!_scoreboard.gameObject.activeSelf)
-                _effects.Land(_trickViews[seat].RectTransform, brokeSpades);
+            Land(seat,brokeSpades);
             if (brokeSpades)
             {
                 _audio.Play(SpadesSfx.SpadesBroken, 0.78f);
@@ -215,6 +229,11 @@ namespace Spades.Runtime
             for (int i = 0; i < _handViews.Count; i++)
                 _cardPool.Release(_handViews[i]);
             _handViews.Clear();
+            ClearTrick();
+        }
+
+        public void ClearTrick()
+        {
 
             for (int i = 0; i < SpadesConstants.PlayerCount; i++)
             {

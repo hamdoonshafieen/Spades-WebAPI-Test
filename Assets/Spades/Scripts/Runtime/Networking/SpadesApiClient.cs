@@ -30,7 +30,7 @@ namespace Spades.Runtime
             _baseUrl = string.IsNullOrWhiteSpace(url) ? "" : url.Trim().TrimEnd('/');
         }
 
-        public void FetchLeaderboard(Action<LeaderboardEntryDto[]> onSuccess, Action<string> onError)
+        public void FetchLeaderboard(Action<LeaderboardEntryDto[]> onSuccess, Action<string> onError, string onlineMode = null)
         {
             if (!IsConfigured)
             {
@@ -38,7 +38,7 @@ namespace Spades.Runtime
                 return;
             }
 
-            StartCoroutine(FetchLeaderboardRoutine(onSuccess, onError));
+            StartCoroutine(FetchLeaderboardRoutine(onSuccess, onError, onlineMode));
         }
 
         public void SubmitMatch(MatchSubmissionRequest request, Action<MatchSubmissionResponse> onSuccess, Action<string> onError)
@@ -59,9 +59,10 @@ namespace Spades.Runtime
             catch (ArgumentException) { return null; }
         }
 
-        private IEnumerator FetchLeaderboardRoutine(Action<LeaderboardEntryDto[]> onSuccess, Action<string> onError)
+        private IEnumerator FetchLeaderboardRoutine(Action<LeaderboardEntryDto[]> onSuccess, Action<string> onError, string onlineMode = null)
         {
             string url = $"{_baseUrl.TrimEnd('/')}/api/leaderboard";
+            if (onlineMode != null) url += "?online=" + onlineMode;
             string responseBody = null;
             string errorMessage = null;
 

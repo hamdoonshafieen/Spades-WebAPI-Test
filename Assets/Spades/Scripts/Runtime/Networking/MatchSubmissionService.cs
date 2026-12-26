@@ -17,11 +17,12 @@ namespace Spades.Runtime
 
         public void Clear() => _pendingSubmission = null;
 
-        public void Prepare(string name, int seed, int myScore, int oppScore, int hands, bool playerWon)
+        public void Prepare(string name, int seed, int myScore, int oppScore, int hands, bool playerWon, int avatarIndex)
         {
             _pendingSubmission = new MatchSubmissionRequest
             {
                 playerName = name,
+                avatarId = avatarIndex + 1,
                 teamScore = myScore,
                 opponentScore = oppScore,
                 handsPlayed = hands,

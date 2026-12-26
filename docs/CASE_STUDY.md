@@ -1,11 +1,21 @@
-# Shortening a partnership game
+# Designing a shorter game of Spades
 
-The initial brief was a portrait Spades game that one person could play immediately. The first playable version took approximately three hours by the developer’s estimate. It combined a seeded rules engine, three bots, touch UI, portraits, audio, card feedback and a lightweight leaderboard.
+A player can make a good bid, cooperate with a partner and win a decisive trick long before a Classic match reaches 250 points. I wanted a player to experience that entire sequence in one sitting, including the result and the choice to replay.
 
-## Follow-up iteration
+## First playable
 
-A full match can take several hands before the first result. Quick keeps the partnership, bidding and trump decisions while reducing the time to the first score. The shared engine lets us compare both modes with the same controls and presentation.
+I started with a four-seat table that one person could play immediately. Three bots removed the wait for other players. Seeded deals let me reproduce a hand while adjusting legal-card highlights, the bid picker and the timing of trick collection. The first playable took approximately three hours.
 
-A simulated room screen implied real multiplayer. Removing it made space for Quick. The isolated seat ownership and reconnect model remains available for technical review. Matchmaking, accounts and progression can wait until playtests establish a reason to extend the session.
+## What changed in Quick
 
-The 28-card deck changes how often players run out of a suit. A [paired bot comparison](EXPERIMENTS.md) exposed overbidding. The new heuristic reduced missed contracts. A player could still find the shorter game too random, so the next decision depends on [human observation](PLAYTESTS.md).
+I kept partnerships, following suit and the timing of trump plays. Removing ranks below eight left seven cards per player. A ten-second clock and a single scoring round shortened the path to a result. Keeping the controls and table layout consistent made the two formats easy to compare.
+
+One design problem appeared immediately. If the first partner bids seven and the second must bid at least one, the team has promised eight tricks in a seven-trick game. The rules now reserve one trick for an uncommitted partner. The bid picker and bots use the same limit.
+
+The smaller deck also changed the value of strong side suits. A [paired simulation](EXPERIMENTS.md) led me to keep a separate Quick bid estimate. [Session metrics](PLAYTESTS.md) address the separate question of whether players finish and choose another hand.
+
+## From solo to social
+
+[Online rooms](MULTIPLAYER.md) preserve the solo table layout. Every guest sees their own hand at the bottom and their partner opposite. Public matchmaking fills empty seats with bots after 15 seconds. Private rooms give friends longer to join and let the host start early.
+
+[Back to the project](../README.md)

@@ -1,4 +1,4 @@
-using System.Text;
+using static Spades.Runtime.MatchUI;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,19 +17,51 @@ namespace Spades.Runtime
         [SerializeField] private Button _closeButton;
         [SerializeField] private SpadesApiClient _apiClient;
 
-        private readonly StringBuilder _sb = new StringBuilder(512);
+        internal Texture2D PortraitAtlas { private get; set; }
+        private LeaderboardTable _table;
+        private RectTransform _cup;
+        private Text _title;
+        private string _onlineMode;
+        private int _request;
+
+        private void Layout(int count)
+        {
+            float half = count == 0 ? 355 : 215 + count * 41.5f;
+            Place(_panel,0,0,944,half*2);
+            Place(_cup,0,half-30,60,60);
+            Place(_title,0,half-123,720,88);
+            Place(_statusText,0,half-187,820,54);
+            _table.Layout(count, half);
+            Place(_bodyText,0,20,770,174);
+            Place(_retryButton,0,-136,390,84);
+            Place(_closeButton,0,90-half,540,86);
+        }
 
         private void Awake()
         {
+            _title = _panel.Find("Title").GetComponent<Text>();
+            _title.fontSize = 52;
+            _cup = Tile(_panel,"Cup",0,0,60,60,Gold,TableSkin.Style.Medal);
+            _cup.localScale = Vector3.one * 2.3f;
+            _statusText.color = Mint;
+            _bodyText.fontSize = 29;
+            _bodyText.alignment = TextAnchor.MiddleCenter;
+            _bodyText.supportRichText = false;
+
+            _table = new LeaderboardTable(_panel, _bodyText);
             _closeButton.onClick.AddListener(Hide);
             _retryButton.onClick.AddListener(Refresh);
         }
 
-        private void OnDisable() => _panel.DOKill();
+        private void OnDisable() { ++_request; _panel.DOKill(); }
         private void OnDestroy() => _panel.DOKill();
 
-        public void Show()
+        public void ShowOnline(bool quick) => Open(quick ? "quick" : "classic");
+        public void Show() => Open(null);
+
+        private void Open(string mode)
         {
+            _onlineMode = mode;
             gameObject.SetActive(true);
             _panel.DOKill();
             _panel.localScale = new Vector3(0.9f, 0.9f, 1f);
@@ -45,9 +77,10 @@ namespace Spades.Runtime
 
         public void Refresh()
         {
+            Layout(0);
             if (_apiClient == null || !_apiClient.IsConfigured)
             {
-                _bodyText.text = "Deploy the Cloudflare Worker in /worker and set Base URL on SpadesApiClient to load live scores.";
+                _bodyText.text = "Rankings are unavailable on this build.";
                 _statusText.text = "Offline / Not configured";
                 _retryButton.gameObject.SetActive(false);
                 return;
@@ -57,36 +90,28 @@ namespace Spades.Runtime
             _bodyText.text = "";
             _retryButton.gameObject.SetActive(false);
 
+            int request = ++_request;
             _apiClient.FetchLeaderboard(
                 entries =>
                 {
+                    if (request != _request) return;
+                    Layout(Mathf.Min(entries.Length, LeaderboardTable.Capacity));
+                    _statusText.text = _onlineMode == null ? "CLASSIC   /   SELF-REPORTED" : "ONLINE   /   " + _onlineMode.ToUpperInvariant();
                     if (entries.Length == 0)
                     {
-                        _bodyText.text = "No matches recorded yet. Finish a game to claim #1!";
-                        _statusText.text = "Updated";
+                        _bodyText.text = "No matches yet.\nFinish a game to claim first place!";
                         return;
                     }
 
-                    _sb.Clear();
-                    for (int i = 0; i < entries.Length; i++)
-                    {
-                        var e = entries[i];
-                        string color = i == 0 ? "#FFD574" : i == 1 ? "#D3E9FF" : i == 2 ? "#FFA487" : "#8CC4D5";
-                        _sb.Append("<color=").Append(color).Append("><b>").Append((i + 1).ToString("00"))
-                           .Append("</b></color>    ").Append(e.playerName)
-                           .Append("    <color=#65F7D2>").Append(e.wins).Append("W</color>  /  ")
-                           .Append(e.matchesPlayed).Append("G   <size=21>Best ")
-                           .Append(e.bestScore).Append("</size>\n");
-                    }
-                    _bodyText.text = _sb.ToString();
-                    _statusText.text = "TOP 10   /   RANKED BY WINS";
+                    _table.Bind(entries, PortraitAtlas);
                 },
                 err =>
                 {
+                    if (request != _request) return;
                     _statusText.text = "Request failed";
                     _bodyText.text = err;
                     _retryButton.gameObject.SetActive(true);
-                });
+                }, _onlineMode);
         }
     }
 }

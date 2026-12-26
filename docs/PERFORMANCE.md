@@ -1,13 +1,17 @@
-# Mobile profiling record
+# Mobile rendering and memory
 
-The mobile target is 60 fps, a 16.7 ms frame budget. No phone measurements have been collected. Pooled card views, cached waits, reusable bot buffers and a shared portrait atlas are implementation choices to verify.
+The [game controller](../Assets/Spades/Scripts/Runtime/SpadesGameController.cs) targets 60 fps on mobile, a frame budget of approximately 16.7 ms. The main bursts of table activity occur during the opening deal, trick collection and rematches.
 
-Use a Development Build with Unity Profiler connected and Deep Profiling off. Record device, OS, build revision, resolution and refresh rate. Warm up one match. Capture the menu, opening deal, fourth-card collection, score overlay and celebration. Repeat ten rematches and compare memory snapshots after returning to the menu.
+| Area | Implementation | Purpose |
+|---|---|---|
+| Cards | [CardTablePresenter](../Assets/Spades/Scripts/Runtime/Cards/CardTablePresenter.cs) returns collected cards to a pool | Reuse views across tricks and hands |
+| Portraits | [AvatarGraphic](../Assets/Spades/Scripts/Runtime/UI/AvatarGraphic.cs) samples a shared 6×6 atlas | Draw one circular portrait or the full picker from the same texture |
+| Rankings | [LeaderboardTable](../Assets/Spades/Scripts/Runtime/UI/LeaderboardTable.cs) builds ten rows once | Refresh text and portraits without rebuilding the hierarchy |
+| Bots | [SpadesBot](../Assets/Spades/Scripts/Core/SpadesBot.cs) works with reusable player views | Limit temporary allocations during repeated decisions |
+| Rendering | URP mobile settings disable HDR, shadows, post-processing and camera texture copies | Avoid rendering work that adds little to a flat card table |
 
-| Capture | CPU p95 ms | GPU p95 ms | GC bytes/frame | Batches | Peak memory |
-|---|---|---|---|---|---|
-| Menu | | | | | |
-| Deal and play | | | | | |
-| Results and rematch | | | | | |
+## Android packaging
 
-Check notches and bottom gestures, pause during a bid, resume after 30 seconds and verify time remains. Inspect allocations from text updates and UI mesh rebuilds. Repeat on a lower-end phone. Compare battery and frame pacing over 15 minutes at fixed brightness, then record the release APK size. Attach before/after captures for any performance claim.
+The [Android build](HANDOFF.md) uses lossless LZ4HC compression for player data. This changes how the build stores data without reducing texture resolution or audio fidelity. The APK supports direct installation. The Android App Bundle supports device-specific delivery.
+
+[Architecture](ARCHITECTURE.md) · [Back to the project](../README.md)

@@ -81,7 +81,29 @@ MonoBehaviour:
       - rid: 9098117374526882035
       - rid: 9098117374526882036
     m_RuntimeSettings:
-      m_List: []
+      m_List:
+      - rid: 9098117374526881990
+      - rid: 9098117374526881991
+      - rid: 9098117374526881992
+      - rid: 9098117374526881996
+      - rid: 9098117374526882000
+      - rid: 9098117374526882002
+      - rid: 9098117374526882003
+      - rid: 9098117374526882005
+      - rid: 9098117374526882007
+      - rid: 9098117374526882008
+      - rid: 9098117374526882009
+      - rid: 9098117374526882011
+      - rid: 9098117374526882016
+      - rid: 9098117374526882018
+      - rid: 9098117374526882023
+      - rid: 9098117374526882024
+      - rid: 9098117374526882026
+      - rid: 9098117374526882027
+      - rid: 9098117374526882029
+      - rid: 9098117374526882032
+      - rid: 9098117374526882035
+      - rid: 9098117374526882036
   m_AssetVersion: 14
   m_ObsoleteDefaultVolumeProfile: {fileID: 0}
   m_RenderingLayerNames:
@@ -109,7 +131,9 @@ MonoBehaviour:
       type: {class: Shadow2DGeometrySettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_Version: 0
-        m_Generators: []
+        m_Generators:
+        - rid: 9098117374526882054
+        - rid: 9098117374526882055
         m_GeometryVersion: 0
     - rid: 9098117374526881991
       type: {class: URPLightFalloffSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
@@ -535,3 +559,9 @@ MonoBehaviour:
         m_setupCS: {fileID: 7200000, guid: 33be2e9a5506b2843bdb2bdff9cad5e1, type: 3}
         m_preTaaCS: {fileID: 7200000, guid: a679dba8ec4d9ce45884a270b0e22dda, type: 3}
         m_taaCS: {fileID: 7200000, guid: 3923900e2b41b5e47bc25bfdcbcdc9e6, type: 3}
+    - rid: 9098117374526882054
+      type: {class: LegacyShadowGeometryGenerator, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 9098117374526882055
+      type: {class: SoftShadowGeometryGenerator, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 

@@ -26,3 +26,22 @@ CREATE TABLE IF NOT EXISTS playtests (
     rematch INTEGER NOT NULL CHECK (rematch IN (0,1)),
     createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Written exclusively by the authoritative room, never by POST /api/matches.
+CREATE TABLE IF NOT EXISTS online_results (
+  match_id TEXT NOT NULL,
+  seat INTEGER NOT NULL,
+  mode TEXT NOT NULL,
+  name TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  won INTEGER NOT NULL,
+  PRIMARY KEY(match_id,seat)
+);
+
+-- Latest selected portrait per leaderboard and display name.
+CREATE TABLE IF NOT EXISTS player_portraits (
+  board TEXT NOT NULL,
+  player TEXT NOT NULL,
+  avatar_id INTEGER NOT NULL CHECK (avatar_id BETWEEN 1 AND 36),
+  PRIMARY KEY(board, player)
+);

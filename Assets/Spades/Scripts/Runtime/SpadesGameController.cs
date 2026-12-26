@@ -72,11 +72,19 @@ namespace Spades.Runtime
         private CardTablePresenter _cards;
         private MatchResultPresenter _results;
         private TurnController _turns;
+        private OnlineLobby _lobby;
+        private OnlineSession _online;
+        private TurnCountdown _countdown;
 
         private void Awake()
         {
             ValidateReferences();
-            var countdown = new TurnCountdown(_timerText, _tableInlay);
+            _countdown = new TurnCountdown(_timerText, _tableInlay);
+            _leaderboard.PortraitAtlas = _profiles.PortraitAtlas;
+            _lobby = new OnlineLobby(_menuMuteButton,_nameInput,_menuPanel.transform.parent,_leaderboard);
+            _lobby.Connect += ConnectOnline;
+            _lobby.Cancel += ReturnToMenu;
+            _lobby.Start += () => _online?.Send("start");
             _menu = new MainMenuPresenter(_menuPanel, _menuCrest, _profiles, _leaderboard, _modeSummary,
                 _classic, _quick, _nameInput, _playButton, _quickButton, _leaderboardButton, _audio, _effects,
                 StartMatch);
@@ -86,7 +94,7 @@ namespace Spades.Runtime
                 _deckOrigin, _seatOrigins, _hud, _scoreboard, _effects, _audio);
             _results = new MatchResultPresenter(_resultView, _apiClient, _engine, _effects, _audio,
                 StartMatch, ReturnToMenu);
-            _turns = new TurnController(this, _engine, _cards, _hud, _scoreboard, _bidPicker, countdown,
+            _turns = new TurnController(this, _engine, _cards, _hud, _scoreboard, _bidPicker, _countdown,
                 _metrics, _audio);
             if (_recordPlaytests && _apiClient != null && _apiClient.IsConfigured)
                 _metrics.Enable(_apiClient);
@@ -99,6 +107,11 @@ namespace Spades.Runtime
             _engine.OnHandCompleted += HandleHandCompleted;
             _engine.OnMatchCompleted += HandleMatchCompleted;
 
+            for (int i = 0; _emoteButtons != null && i < _emoteButtons.Length; ++i)
+            {
+                int emote = i;
+                _emoteButtons[i].onClick.AddListener(() => _online?.Send("emote",emote));
+            }
             _audio.OnMuteChanged += UpdateMuteLabels;
 
             _menuMuteButton.onClick.AddListener(ToggleMute);
@@ -128,7 +141,8 @@ namespace Spades.Runtime
         private void Update()
         {
             if (_paused) return;
-            _turns.Tick();
+            if (_online != null) _online.Tick();
+            else _turns.Tick();
         }
 
         private void OnDisable()
@@ -141,6 +155,7 @@ namespace Spades.Runtime
 
         private void OnDestroy()
         {
+            _online?.Dispose();
             if (_paused) Time.timeScale = _previousScale;
             if (_turns != null)
             {
@@ -180,10 +195,38 @@ namespace Spades.Runtime
 
         private void ReturnToMenu()
         {
+            _online?.Dispose();
+            _online = null;
+            _lobby.Hide();
             _metrics.Finish(false);
             _audio.StopAll();
             _audio.Play(SpadesSfx.UiTap);
             ShowMenu();
+        }
+
+        private void ConnectOnline(bool quick,string action,string code)
+        {
+            if (!_apiClient || !_apiClient.IsConfigured)
+            {
+                _lobby.Status("Online server not configured.");
+                return;
+            }
+            _online = new OnlineSession(this,_engine,_lobby,_cards,_hud,_seatBadges,_bidPicker,
+                _scoreboard,_resultView,_countdown,_audio,_effects,EnterOnline,ReturnToMenu);
+            _online.Connect(_apiClient.BaseUrl,_menu.PlayerName,_profiles.Selected,quick,action,code);
+        }
+
+        private void EnterOnline(bool quick)
+        {
+            _mode = quick ? _quick : _classic;
+            _turns.Stop();
+            _effects.Clear();
+            _menu.Hide();
+            _results.Hide();
+            _tablePanel.SetActive(true);
+            var config = MatchConfig.Default(0);
+            config.Quick = quick;
+            _engine.StartNewMatch(config);
         }
 
         private void StartMatch(GameModeConfig mode)
@@ -252,7 +295,7 @@ namespace Spades.Runtime
         private void HandleMatchCompleted(int winningTeam)
         {
             _metrics.Finish(true);
-            _results.Show(winningTeam, _mode, _menu.PlayerName);
+            _results.Show(winningTeam, _mode, _menu.PlayerName, _profiles.Selected);
         }
     }
 }

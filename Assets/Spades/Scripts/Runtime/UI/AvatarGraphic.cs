@@ -13,10 +13,18 @@ namespace Spades.Runtime
         [SerializeField] private Texture2D _atlas;
         [SerializeField] private bool _grid;
         private int _index;
+        internal Texture2D Atlas => _atlas;
         public override Texture mainTexture => _atlas;
         public event System.Action Clicked;
 
         public void OnPointerClick(PointerEventData data) => Clicked?.Invoke();
+
+        internal void Show(Texture2D atlas, int index)
+        {
+            _atlas = atlas;
+            SetMaterialDirty();
+            Show(index);
+        }
 
         public void Show(int index)
         {

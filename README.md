@@ -1,38 +1,40 @@
-# Spades • Unity mobile prototype
+# Spades | Unity mobile card game
 
-**Can a seven-trick game keep the decisions that make partnership Spades interesting?** Play a full match or try a single hand against three bots. The initial playable prototype took approximately three hours. Quick Spades, instrumentation and follow-up validation came later.
+**How much of partnership Spades can fit into seven tricks?** This portrait mobile prototype puts a full match and a single-hand variant on the same table. Both support solo play with three bots, public matchmaking and private rooms.
 
-[Design case study](docs/CASE_STUDY.md) · [Bot experiment](docs/EXPERIMENTS.md) · [AI workflow](docs/AI_WORKFLOW.md) · [Code tour](docs/ARCHITECTURE.md) · [Handoff](docs/HANDOFF.md)
+I built the first playable version in approximately **three hours**, including the rules, bots, touch controls, audio and a leaderboard. I added Quick Spades, online rooms and optional playtest metrics in later iterations.
 
-| | Classic | Quick |
+**Unity 6000.7.0f1 · C# · uGUI · URP · DOTween · WebSockets · Cloudflare Workers · D1**
+
+[Design case study](docs/CASE_STUDY.md) · [AI-assisted development](docs/AI_WORKFLOW.md) · [C# architecture](docs/ARCHITECTURE.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Android build](docs/HANDOFF.md)
+
+## Play a hand
+
+Open [Spades.unity](Assets/Spades/Scenes/Spades.unity) in Unity and press **Play** in portrait orientation. Pick a name and portrait, then choose **Quick** for a single hand.
+
+1. Bid how many tricks you expect to win. Your partner sits opposite you.
+2. Tap a highlighted card. Follow the led suit when possible. Spades trump the other suits.
+3. Open **Scores** for scoring details and hand history. **Play Again** starts another local match or casts a rematch vote online.
+
+For multiplayer, choose **Play Online**, select the mode and tap **Find Match**. A full table starts immediately. Bots fill open seats after 15 seconds. **Create Private Room** gives friends an eight-character invite code.
+
+| Rule | Classic | Quick |
 |---|---|---|
 | Deck | 52 cards | 28 cards, 8 through Ace |
-| Goal | First to 250, ties continue | Highest score after seven tricks, draws allowed |
-| Decision timer | 20 seconds | 10 seconds |
-| Bids | 0 (Nil) through 13 | Positive bids, team total at most seven |
-| Results | Public leaderboard when configured | Unranked |
+| Match | First to 250 points, ties continue | One hand, draws allowed |
+| Decision time | 20 seconds | 10 seconds |
+| Bidding | Nil through 13 | At least one each, seven per team at most |
+| Rankings | Local and online, scored separately | Online only |
 
-## Play
+## Engineering highlights
 
-1. Open the project with Unity **6000.7.0f1**, load [Spades.unity](Assets/Spades/Scenes/Spades.unity) and press Play in portrait orientation.
-2. Choose a portrait and nickname, then select a mode. Your partner sits opposite. Bid how many tricks you expect to win.
-3. Tap a highlighted card. Follow the led suit when possible. Spades trump other suits. The timer selects a move if you run out of time.
-4. Open **Scores** for scoring help and hand history. **Play Again** starts a new match in the same mode.
+- **Game design.** Across 1,000 paired deals, the [Quick bidding policy](docs/EXPERIMENTS.md) reduced missed bot contracts from 58.4% to 36.6%. The comparison holds the deals and card-play logic constant.
+- **Unity.** A [plain C# engine](Assets/Spades/Scripts/Core/SpadesGameEngine.cs) handles local rules. Local and online sessions share [pooled card views](Assets/Spades/Scripts/Runtime/Cards/CardTablePresenter.cs), the HUD and [mobile rendering settings](docs/PERFORMANCE.md).
+- **Multiplayer.** The [room server](worker/src/gameRoom.js) validates moves, schedules turns and sends each guest a private view. The [backend](worker/README.md) keeps server-scored rankings separate from self-reported local scores.
+- **Iteration.** [Optional metrics](docs/PLAYTESTS.md) capture time to first action, completion and immediate replay. [CI](.github/workflows/checks.yml) exercises the rules, SQLite queries, WebSocket sessions and source packaging.
 
-The saved scene points to a demo Worker. Classic sends your nickname and match summary on completion. For offline play clear **Base Url** on SpadesServices → SpadesApiClient. Playtest recording is off by default. There is no cross-device multiplayer.
+Local gameplay was tested in the Unity Editor, on an Android phone and on an Android tablet.
 
-## Review the implementation
+## Demo data
 
-- [Engine](Assets/Spades/Scripts/Core/SpadesGameEngine.cs) and [bot](Assets/Spades/Scripts/Core/SpadesBot.cs) use plain C# with seeded deals and private player views.
-- [Mode assets](Assets/Spades/Configs) supply timers and rules to a shared [controller](Assets/Spades/Scripts/Runtime/SpadesGameController.cs).
-- [Quick tests](Assets/Spades/Tests/EditMode/QuickTests.cs) compare bidding policies over the same 1,000 deals.
-- [Worker](worker/README.md) handles result retries, rankings and optional playtest summaries. Scores are self-reported. Anyone can fabricate a result, and identical names share a ranking.
-- [Playtest protocol](docs/PLAYTESTS.md) and [profiling plan](docs/PERFORMANCE.md) separate measured results from open questions.
-
-## Verification
-
-Tested in the Unity Editor and on Android phone and Android tablet.
-
-Run EditMode tests in Unity Test Runner or use `dotnet test scripts/CoreTests.csproj` with .NET 8 for the engine suite. Run `npm test --prefix worker` with Node 24. [CI](.github/workflows/checks.yml) also checks the review archive.
-
-The project uses the Universal Render Pipeline (URP 17.7.0). The mobile renderer skips HDR, shadows, post-processing and camera texture copies. See [build and handoff instructions](docs/HANDOFF.md).
+The saved scene points to a demo service. Local Classic submits a nickname, portrait ID and match summary on completion. Online rankings group guests by nickname. Playtest recording is off by default. For offline play, clear **Base Url** on **SpadesServices → SpadesApiClient**.

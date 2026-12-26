@@ -17,7 +17,7 @@ PATTERNS = (
     "Assets/Plugins/Demigiant.meta", "Assets/Plugins/Demigiant/DOTween.meta",
     "Assets/Plugins/Demigiant/DOTween/**/*",
     "ProjectSettings/*.asset", "ProjectSettings/ProjectVersion.txt",
-    "ProjectSettings/*.policy", "worker/src/**/*.js", "worker/test/**/*.js",
+    "ProjectSettings/*.policy", "worker/integration/*.capnp", "worker/integration/*.js", "worker/src/**/*.js", "worker/test/**/*.js",
 )
 ASSET_TYPES = {".cs", ".asmdef", ".asset", ".prefab", ".unity", ".mat", ".shader",
                ".wav", ".png", ".jpg", ".dll", ".xml", ".txt", ".meta"}

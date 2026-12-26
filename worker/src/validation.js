@@ -13,6 +13,10 @@ export function validateMatchPayload(payload) {
     };
   }
 
+  const avatarId = payload.avatarId ?? 0;
+  if (!Number.isInteger(avatarId) || avatarId < 0 || avatarId > 36) {
+    return { ok: false, error: "Invalid avatarId." };
+  }
   const teamScore = payload.teamScore;
   const opponentScore = payload.opponentScore;
   const handsPlayed = payload.handsPlayed;
@@ -57,6 +61,7 @@ export function validateMatchPayload(payload) {
       handsPlayed,
       won: won ? 1 : 0,
       seed,
+      avatarId,
       clientMatchId,
     },
   };

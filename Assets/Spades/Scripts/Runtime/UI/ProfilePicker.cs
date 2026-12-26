@@ -15,6 +15,8 @@ namespace Spades.Runtime
         private SpadesAudio _audio;
         private TableEffects _effects;
         private int _selected;
+        internal Texture2D PortraitAtlas => _preview.Atlas;
+        public int Selected => _selected;
         private readonly int[] _pool = new int[AvatarGraphic.Count];
 
         public void Initialize(SpadesAudio audio, TableEffects effects)

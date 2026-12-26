@@ -36,9 +36,8 @@ namespace Spades.Runtime
         {
             _onBidSelected = onBidSelected;
             int limit = quick ? MatchConfig.QuickBidLimit(partnerBid) : 13;
-            _hintText.text = quick
-                ? $"Partner bid {partnerBid} • Bid your share of 7 tricks"
-                : "Bid how many you can win. Nil means zero.";
+            string partner = partnerBid < 0 ? "Reserve one for partner" : $"Partner bid {partnerBid}";
+            _hintText.text = quick ? $"{partner} • 7 tricks" : "Bid how many you can win. Nil means zero.";
             for (int i = 0; i < _bidButtons.Length; i++)
             {
                 var tile = (RectTransform)_bidButtons[i].transform;

@@ -9,7 +9,7 @@ namespace Spades.Runtime
     [RequireComponent(typeof(Image))]
     public sealed class TableSkin : BaseMeshEffect, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
-        public enum Style { Button, Primary, Sheet, Input, Hud, Seat, Play, Quick, Trophy, Turn }
+        public enum Style { Button, Primary, Sheet, Input, Hud, Seat, Play, Quick, Trophy, Turn, Tile, Medal }
         [SerializeField] private Style _style;
         [SerializeField] private int _seat;
         [SerializeField] private Button _button;
@@ -65,6 +65,31 @@ namespace Spades.Runtime
             Vector2 p = r.center;
             Vector2 h = r.size * 0.5f;
             if (h.x < 8 || h.y < 8) return;
+            if (_style == Style.Tile)
+            {
+                Color32 tint = graphic.color;
+                float curve = Mathf.Min(19, Mathf.Min(h.x,h.y));
+                Rounded(mesh,p,h,curve,Color.Lerp(Ink,tint,.12f),Color.Lerp(Ink,tint,.27f));
+                Outline(mesh,p,h,curve,1.5f,new Color32(tint.r,tint.g,tint.b,110));
+                return;
+            }
+            if (_style == Style.Medal)
+            {
+                MenuIconBadge(mesh,p,graphic.color);
+                if (_seat == 0) TrophyIcon(mesh,p);
+                else if (_seat == 1)
+                {
+                    // A split heart for a lost match.
+                    Disc(mesh,p + new Vector2(-7,5),8,Coral);
+                    Disc(mesh,p + new Vector2(7,5),8,Coral);
+                    Polygon(mesh,new[] {p+new Vector2(-14,2),p+new Vector2(14,2),p+Vector2.down*14},Coral);
+                    Polygon(mesh,new[] {p+Vector2.up*10,p+new Vector2(-4,-1),p+new Vector2(3,1)},Ink);
+                    Polygon(mesh,new[] {p+new Vector2(-4,-1),p+new Vector2(3,1),p+Vector2.down*12},Ink);
+                }
+                else for (int i=-1;i<=1;i+=2)
+                    Rounded(mesh,p+Vector2.up*i*5,new Vector2(12,2),2,Mint);
+                return;
+            }
             bool gold = _style == Style.Primary || _style == Style.Play;
             bool sheet = _style == Style.Sheet;
             bool seat = _style == Style.Seat;
@@ -111,13 +136,13 @@ namespace Spades.Runtime
             if (_style == Style.Hud)
             {
                 Vector2 left = new Vector2(r.xMin, p.y);
-                TeamTrack(mesh, left + Vector2.right * 116, _us, Mint);
-                TeamTrack(mesh, left + Vector2.right * 341, _them, Coral);
-                Rounded(mesh, left + Vector2.right * 228, new Vector2(1, 41), 1, edge);
-                Rounded(mesh, left + Vector2.right * 452, new Vector2(1, 41), 1, edge);
+                TeamTrack(mesh, left + Vector2.right * 110, _us, Mint);
+                TeamTrack(mesh, left + Vector2.right * 530, _them, Coral);
+                Rounded(mesh, left + Vector2.right * 215, new Vector2(1, 41), 1, edge);
+                Rounded(mesh, left + Vector2.right * 425, new Vector2(1, 41), 1, edge);
                 for (int i = 0; i < _tricks; i++)
                 {
-                    Vector2 pip = left + new Vector2(544 + (i - _tricks / 2) * 12, -48);
+                    Vector2 pip = left + new Vector2(320 + (i - _tricks / 2) * 14, -48);
                     ScorePip(mesh, pip, i < _completed);
                 }
             }
@@ -159,8 +184,8 @@ namespace Spades.Runtime
 
         private static void TeamTrack(VertexHelper mesh, Vector2 center, float progress, Color32 tint)
         {
-            Rounded(mesh, center, new Vector2(102, 64), 21,
-                new Color32(tint.r, tint.g, tint.b, 5), new Color32(tint.r, tint.g, tint.b, 40));
+            Rounded(mesh, center, new Vector2(98, 64), 21,
+                new Color32(tint.r, tint.g, tint.b, 5), new Color32(tint.r, tint.g, tint.b, 70));
             Vector2 track = center + Vector2.down * 48;
             Rounded(mesh, track, new Vector2(84, 5), 5, Ink);
             if (progress <= 0) return;

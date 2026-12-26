@@ -1,54 +1,58 @@
-# Spades leaderboard
+# Spades backend
 
-The Worker binds D1 as `env.DB`. Unity sends public match results over HTTPS. No Cloudflare credentials are needed in the game.
+A Cloudflare Worker serves the Unity client over HTTPS and WebSockets. Two SQLite-backed Durable Object classes coordinate matchmaking and live rooms. D1 stores scores, portraits and optional session summaries.
 
-| Request | Behavior |
-| --- | --- |
-| GET /health | Returns service status without querying D1 |
-| GET /api/leaderboard | Returns up to ten names ordered by wins, best score, games played and name |
-| POST /api/matches | Validates the result and stores one row per client match ID |
+| Component | Responsibility |
+|---|---|
+| [HTTP routes](src/index.js) | Health checks, JSON validation, leaderboard reads and submissions |
+| [MatchQueue](src/online.js) | WebSocket admission and public matchmaking by mode |
+| [GameRoom](src/gameRoom.js) | Seat ownership, connection lifecycle, storage and alarms |
+| [Room state](src/room.js) and [rules](src/game.js) | Command validation, private views, legal plays, bots and scoring |
+| [Score storage](src/matches.js) | Retry-safe writes, portrait selection and top-ten queries |
 
-Each submission includes playerName, teamScore, opponentScore, handsPlayed, won, seed and clientMatchId. Identical retries return the original record. A different result with the same ID returns HTTP 409. See [validation.js](src/validation.js) for field limits and [api.test.js](test/api.test.js) for examples.
+## API
 
-## Trust and retries
+| Request | Response or effect |
+|---|---|
+| `GET /health` | Service status independent of D1 |
+| `WebSocket /api/online` | Find, create, join or resume a room |
+| `GET /api/leaderboard` | Local Classic rankings |
+| `GET /api/leaderboard?online=quick` | Server-scored Quick rankings. Use `classic` for online Classic. |
+| `POST /api/matches` | A self-reported local Classic result |
+| `POST /api/playtests` | An optional [session summary](../docs/PLAYTESTS.md) |
 
-Anyone can submit a fabricated result that passes the field checks. The Worker receives a summary and has no independent record of the plays. A new match ID counts separately even if the scores are identical. See the [demo scope](../README.md) for production considerations.
+Local Classic submissions include the player name, scores, hand count, outcome, seed, match ID and optional portrait ID. The [validator](src/validation.js) checks the payload. An initial insert returns HTTP 201. An identical retry returns 200 with the original ID. Conflicting scores for that ID return 409.
 
-[Routing](src/index.js) handles HTTP and passes validated values to [D1 storage](src/matches.js). A unique match ID lets D1 decide which concurrent insert wins. The first insert returns 201. If the response is lost, an identical retry returns 200 with the original row ID.
+The online room calculates scores from accepted moves and writes them directly to a separate table. Each ranking groups guests by display name. Portrait IDs 1–36 point into Unity’s shared atlas. For older entries with ID 0, Unity derives a consistent portrait from the name. A retried result cannot overwrite a newer portrait.
 
-## Local development
+## Run locally
 
-Use Node.js 24. Run these commands inside the worker directory.
+From the worker directory with Node 24, use the following commands. The configuration template declares the DB, QUEUE and ROOMS bindings.
 
 ```sh
-npm test
 npm ci
-# First setup only. Skip this copy if you already have wrangler.toml.
 cp -n wrangler.example.toml wrangler.toml
 npm run db:init
 npm run dev
 ```
 
-The tests use Node's SQLite module. The development server uses a local D1 database. Check both endpoints with the address printed by Wrangler.
+Set **SpadesServices → SpadesApiClient → Base Url** to the origin printed by Wrangler for local Editor play. The client derives its WebSocket URL from the same origin.
 
-## Deploy a separate instance
+## Automated checks
 
-1. Run `npx wrangler login` and confirm the destination with `npx wrangler whoami`.
-2. Run `npx wrangler d1 create spades_db` once. Copy [wrangler.example.toml](wrangler.example.toml) to `wrangler.toml` if needed. Set `database_id` in the local copy to your own database ID. Keep the binding named DB and avoid adding a second binding.
-3. Check the account and database ID before running `npm run db:init:remote` and `npm run deploy`.
-4. Open /api/leaderboard on the deployed URL. An empty database returns `{"entries":[]}`.
-5. In Unity, set Base Url on SpadesServices → SpadesApiClient to the HTTPS origin. Update the SetBaseUrl call in [SpadesSceneBuilder.cs](../Assets/Spades/Scripts/Editor/SpadesSceneBuilder.cs) if regenerating the scene.
+`npm test` runs the [API and SQLite cases](test/api.test.js) and [room simulations](test/online.test.js). `npm run test:sockets` runs the [WebSocket scenario](integration/sockets.js) in workerd with in-memory Durable Objects and a substitute result sink.
 
-## Optional playtest collection
+## Independent deployment
 
-Apply schema.sql to the test database and deploy the updated Worker before enabling **Record Playtests** on SpadesGameController for a consenting group. It defaults to off. Use a separate test origin. Classic leaderboard uploads are independent.
-
-POST /api/playtests accepts a random per-launch session ID and per-match ID, mode, outcome, timing, timeout count and immediate rematch flag. The payload excludes names, seeds and device identity. Starts and terminal snapshots share a row. Menu exit during play records abandonment. A killed app or dropped packet may leave an unresolved start. No public analytics read route is exposed.
-
-From this directory, run the aggregate report with authorized Wrangler access. Use --local for a local test database.
+For a separate deployment, log in with `npx wrangler login`, choose a unique Worker name in the ignored local configuration and use `npx wrangler d1 create spades_db` for a new database. Set the existing DB binding’s database ID to the returned ID. An existing installation keeps its database ID.
 
 ```sh
-npx wrangler d1 execute spades_db --remote --command "SELECT * FROM playtests" --json | node report.js
+npx wrangler whoami
+npx wrangler deploy --dry-run
+npm run db:init:remote
+npm run deploy
 ```
 
-Home-screen selection starts a match. Share includes rematches. Completion uses all observed starts. Replay uses completed matches. Duration uses completed matches only. Timing uses scaled game time, excluding app pause. First action and first card exclude automation. First bid measures time in the first manually answered bid prompt. A missing observation is −1. The report ignores missing timings and reports unresolved starts separately. The endpoint is unauthenticated, so use controlled sessions for decisions.
+The [schema](schema.sql) adds missing tables and indexes while preserving scores. All clients in a room use the same deployed HTTPS origin. Cloudflare credentials stay outside the Unity project.
+
+[Multiplayer design](../docs/MULTIPLAYER.md) · [Back to the project](../README.md)

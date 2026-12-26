@@ -1,13 +1,31 @@
-# Technical handoff
+# Running and building Spades
 
-- Open the saved scene first. Tools → Spades → Build Demo Scene rewrites the scene, card prefab and sprite library. It resets the API URL and disables playtest recording. Save custom changes separately.
-- Install Android Build Support, SDK, NDK and OpenJDK. With the editor closed run `bash scripts/build-android.sh` on Linux. Set UNITY_EDITOR for a nonstandard path. The script requires Python 3 and runs EditMode before building Builds/Spades.apk. Use `bash scripts/build-android.sh aab` for a Play Store bundle that allows device-specific delivery of native libraries. Both outputs use lossless LZ4HC player data compression.
-- Smoke-test Quick → rematch → menu → Classic. Verify bid limits, timer pause, legal highlights, trick collection, score details, portraits and audio. Check draw handling and leaderboard retry on a test instance. Confirm Quick never posts to /api/matches.
-- Apply [Worker setup](../worker/README.md) before a recorded pilot. Test network loss. Check [profiling](PERFORMANCE.md) and [playtest](PLAYTESTS.md) records before making a release decision.
-- Run `python3 scripts/package-demo.py` with Python 3.10+ for a source-only Builds/Spades-Demo.zip. The archive includes the public demo URL and Worker template. It excludes credentials, caches and Git history.
+Open the repository root in Unity **6000.7.0f1**, load [Spades.unity](../Assets/Spades/Scenes/Spades.unity) and press **Play**. Quick provides the shortest route from bidding to a result. Local play works with **Base Url** cleared on **SpadesServices → SpadesApiClient**.
 
-## Before wider distribution
+## Android
 
-Scores and samples are client claims. Competitive play needs authenticated identity, submission limits and server-verified results. A multiplayer implementation must protect hidden hands and validate moves on the authority. The current room model is a local experiment.
+The [Linux build script](../scripts/build-android.sh) runs the Unity EditMode suite before invoking the Android build. It uses Python 3 and Unity Android Build Support with SDK, NDK and OpenJDK. With the Editor closed, run either command from the repository root.
 
-Keep the [DOTween notice](../Assets/Plugins/Demigiant/DOTween/readme.txt) with the dependency and confirm redistribution terms before publishing. The removed Cartoon FX pack is still present in earlier Git commits. Use a reviewed clean export for a new public repository if history should stay private.
+| Command | Output |
+|---|---|
+| `bash scripts/build-android.sh` | `Builds/Spades.apk` |
+| `bash scripts/build-android.sh aab` | `Builds/Spades.aab` |
+
+Set `UNITY_EDITOR` to the Unity executable for a custom installation. The script otherwise uses the Unity Hub installation matching [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt).
+
+## Reproducible checks
+
+[GitHub Actions](../.github/workflows/checks.yml) runs the standalone C# suite with .NET 8, the [Worker checks](../worker/README.md) with Node 24 and a source archive check.
+
+```sh
+dotnet test scripts/CoreTests.csproj --configuration Release
+python3 scripts/package-demo.py
+```
+
+The [packager](../scripts/package-demo.py) uses Python 3.10+ and verifies Unity metadata and ZIP integrity. Its output, `Builds/Spades-Demo.zip`, includes the Unity source, project settings, public demo URL, Worker template and [DOTween notice](../Assets/Plugins/Demigiant/DOTween/readme.txt). It excludes local credentials, caches and Git history.
+
+## Scene generation
+
+The saved scene is ready to open directly. **Tools → Spades → Build Demo Scene** regenerates the scene, card prefab and sprite library from the [editor scripts](../Assets/Spades/Scripts/Editor). Regeneration replaces scene customizations, restores the demo URL and switches recording off.
+
+[Multiplayer](MULTIPLAYER.md) · [Back to the project](../README.md)

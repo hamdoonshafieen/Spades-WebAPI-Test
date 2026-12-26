@@ -31,6 +31,10 @@ namespace Spades.Runtime
             _teamScoreText = teamScoreText;
             _oppScoreText = oppScoreText;
             _spadesBrokenText = spadesBrokenText;
+            // Flank the current trick with both scores, leaving the right end for controls.
+            Position(_teamScoreText,110);
+            Position(_handProgress,320);
+            Position(_oppScoreText,530);
             _effects = effects;
             _audio = audio;
 
@@ -83,27 +87,37 @@ namespace Spades.Runtime
                 _effects.Capture(_seatBadges[winnerSeat].transform, winnerSeat % 2 == 0);
         }
 
+        private static void Position(Text text, float x)
+        {
+            var rect = text.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0,.5f);
+            rect.anchoredPosition = new Vector2(x,7);
+            rect.sizeDelta = new Vector2(202,106);
+            text.fontSize = 23;
+        }
+
+        private static void UpdateLabel(Text label, string value)
+        {
+            if (label.text == value) return;
+            label.text = value;
+            if (label.isActiveAndEnabled) MatchUI.Reveal(label.transform,0,1.11f);
+        }
+
         public void Refresh()
         {
             var s = _engine.State;
             int tricks = _engine.Config.CardsPerHand;
-            if (_engine.Config.Quick)
-            {
-                int us = s.TricksWon[0] + s.TricksWon[2];
-                int them = s.TricksWon[1] + s.TricksWon[3];
-                _scoreTracks.SetProgress(us, them, tricks, s.TrickNumber, tricks);
-                _teamScoreText.text = $"<color=#65F7D2>US   {us}</color>\n<size=21>TRICKS</size>";
-                _oppScoreText.text = $"<color=#FF938A>THEM   {them}</color>\n<size=21>TRICKS</size>";
-            }
-            else
-            {
-                _scoreTracks.SetProgress(s.TeamScores[0].Score, s.TeamScores[1].Score, s.WinningScore, s.TrickNumber, tricks);
-                _teamScoreText.text = $"<color=#65F7D2>US   <size=36>{s.TeamScores[0].Score}</size></color>\n<size=21>{s.TeamScores[0].Bags} / 10 bags</size>";
-                _oppScoreText.text = $"<color=#FF938A>THEM   <size=36>{s.TeamScores[1].Score}</size></color>\n<size=21>{s.TeamScores[1].Bags} / 10 bags</size>";
-            }
+            bool quick = _engine.Config.Quick;
+            int us = quick ? s.TricksWon[0]+s.TricksWon[2] : s.TeamScores[0].Score;
+            int them = quick ? s.TricksWon[1]+s.TricksWon[3] : s.TeamScores[1].Score;
+            _scoreTracks.SetProgress(us,them,quick ? tricks : s.WinningScore,s.TrickNumber,tricks);
+            string ours = quick ? "TRICKS" : $"{s.TeamScores[0].Bags}/10 BAGS";
+            string theirs = quick ? "TRICKS" : $"{s.TeamScores[1].Bags}/10 BAGS";
+            UpdateLabel(_teamScoreText,$"<color=#65F7D2><size=43>{us}</size></color>\n<size=18><color=#CEFFF6>US · {ours}</color></size>");
+            UpdateLabel(_oppScoreText,$"<color=#FF938A><size=43>{them}</size></color>\n<size=18><color=#FFE2DE>THEM · {theirs}</color></size>");
             string phase = s.Phase == GamePhase.Bidding ? "BIDDING" :
                 s.TrickNumber >= tricks ? "COMPLETE" : $"TRICK {s.TrickNumber + 1} / {tricks}";
-            _handProgress.text = $"HAND {s.HandNumber}\n<color=#D2EBFF>{phase}</color>";
+            UpdateLabel(_handProgress,$"<size=20>HAND {s.HandNumber}</size>\n<size=26><color=#FFFFFF>{phase}</color></size>");
             _spadesBrokenText.gameObject.SetActive(s.SpadesBroken);
 
             for (int i = 0; i < SpadesConstants.PlayerCount; i++)

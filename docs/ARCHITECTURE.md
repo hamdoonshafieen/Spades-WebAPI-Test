@@ -6,20 +6,30 @@
 4. A made contract earns ten times the bid plus one per extra trick. Missing costs ten times the bid. Classic Nil earns 100 for no tricks or loses 100 otherwise. Nil tricks do not help the partner. Ten bags cost 100. Quick ends after one hand. WinningTeam uses −1 for continuing play and −2 for a draw.
 5. The result panel opens before networking. MatchSubmissionService retries the same match ID and ignores stale callbacks. Only standard Classic submits. PlaytestMetrics sends separate optional snapshots. Neither service gates the next turn.
 
-## Change points
+## Configuration
 
-Edit timer and Classic target in [Configs](../Assets/Spades/Configs). Custom targets are unranked. Keep rule changes in Core and test them in EditMode. Panel construction lives in SpadesSceneBuilder.Panels.cs. The menu scene and generator must agree. The local HostAuthoritativeRoom model tests private state and seat authorization without any transport.
+The [mode assets](../Assets/Spades/Configs) define decision timers and the Classic target. Custom targets are unranked. The [panel builder](../Assets/Spades/Scripts/Editor/SpadesSceneBuilder.Panels.cs) generates the scene UI. The [EditMode suite](../Assets/Spades/Tests/EditMode) exercises rule changes independently of that scene.
 
 ## Runtime ownership
 
-SpadesGameController keeps the serialized references used by the saved scene and scene builder. It constructs five plain C# collaborators and owns match boundaries and engine subscriptions.
+SpadesGameController keeps the serialized references used by the saved scene and scene builder. It owns match boundaries and engine subscriptions. Five collaborators handle the main local flow.
 
 | Class | Responsibility |
 | --- | --- |
-| MainMenuPresenter | Name validation, profile setup, mode selection and crest animation |
-| TurnController | One active coroutine, player input, timeout moves, bot decisions and trick resolution |
-| CardTablePresenter | Hand layout, legal card highlighting, pooled views and animation timing |
-| TableHudPresenter | Score tracks, seat highlights, bids, emotes and winner feedback |
-| MatchResultPresenter | Result display, rematch callbacks and ranked submission eligibility |
+| [MainMenuPresenter](../Assets/Spades/Scripts/Runtime/UI/MainMenuPresenter.cs) | Name validation, profile setup, mode selection and crest animation |
+| [TurnController](../Assets/Spades/Scripts/Runtime/TurnController.cs) | One active coroutine, player input, timeout moves, bot decisions and trick resolution |
+| [CardTablePresenter](../Assets/Spades/Scripts/Runtime/Cards/CardTablePresenter.cs) | Hand layout, legal card highlighting, pooled views and animation timing |
+| [TableHudPresenter](../Assets/Spades/Scripts/Runtime/UI/TableHudPresenter.cs) | Score tracks, seat highlights, bids, emotes and winner feedback |
+| [MatchResultPresenter](../Assets/Spades/Scripts/Runtime/UI/MatchResultPresenter.cs) | Result display, rematch callbacks and ranked submission eligibility |
 
 Returning to the menu stops the turn coroutine before releasing the cards. Trick resolution can synchronously open the results panel, so the turn controller clears its coroutine handle before calling the engine.
+
+## Network sessions
+
+Local play uses TurnController. [Online play](MULTIPLAYER.md) uses OnlineSession and a server-owned game clock. Both share the scene presenters. The client projects authoritative snapshots into the existing display state without running local bots, submitting local scores or resolving online tricks. The original C# HostAuthoritativeRoom remains a separate rules prototype.
+
+## Leaderboards
+
+[LeaderboardView](../Assets/Spades/Scripts/Runtime/UI/LeaderboardView.cs) owns loading, retry and request lifetime. Closing the modal invalidates outstanding callbacks. [LeaderboardTable](../Assets/Spades/Scripts/Runtime/UI/LeaderboardTable.cs) owns the ten reusable rows, rank styling and portrait selection.
+
+[Back to the project](../README.md)

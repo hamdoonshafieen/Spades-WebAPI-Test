@@ -10,6 +10,7 @@ function client(t) {
   db.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
   // D1 uses numbered placeholders. The queries bind each position in order.
   const DB = {
+    batch: rows => rows.map(row => row.run()),
     prepare(sql) {
       const stmt = db.prepare(sql.replace(/\?\d+/g, "?"));
       return {
@@ -54,7 +55,7 @@ test("a retry returns the original ID and never adds a second win", async t => {
 test("invalid and incomplete results leave the table empty", async t => {
   const send = client(t);
   for (const change of [{ teamScore: 240 }, { opponentScore: 261 }, { won: false },
-    { playerName: "<script>" }, { seed: 2 ** 31 }, { clientMatchId: "" },
+    { playerName: "<script>" }, { avatarId: 37 }, { avatarId: -1 }, { avatarId: 1.5 }, { seed: 2 ** 31 }, { clientMatchId: "" },
     { clientMatchId: "a".repeat(65) }, { handsPlayed: "5" }]) {
     assert.equal((await send({ ...match, ...change })).status, 400);
   }
@@ -67,13 +68,15 @@ test("top ten sorts by wins before best score and includes losses in averages", 
     assert.equal((await send({ ...match, playerName: "Bot" + i, teamScore: 270 + i,
       clientMatchId: "b" + i })).status, 201);
   }
-  await send(match);
-  await send({ ...match, clientMatchId: "game-2" });
+  await send({ ...match, avatarId: 1 });
+  await send({ ...match, avatarId: 36, clientMatchId: "game-2" });
+  await send({ ...match, avatarId: 1 });
   await send({ ...match, teamScore: 150, opponentScore: 260, won: false, clientMatchId: "game-3" });
   const { entries } = await (await send()).json();
   assert.equal(entries.length, 10);
-  assert.deepEqual(entries[0], { playerName: "Alex", wins: 2, matchesPlayed: 3,
+  assert.deepEqual(entries[0], { playerName: "Alex", avatarId: 36, wins: 2, matchesPlayed: 3,
     bestScore: 261, avgScore: 224 });
+  assert.equal(entries[1].avatarId, 0);
   assert.equal(entries[1].playerName, "Bot11");
 });
 

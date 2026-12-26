@@ -32,7 +32,7 @@ namespace Spades.Runtime
             _resultView.Hide();
         }
 
-        public void Show(int winningTeam, GameModeConfig mode, string playerName)
+        public void Show(int winningTeam, GameModeConfig mode, string playerName, int avatarIndex)
         {
             bool playerWon = winningTeam == 0;
             if (winningTeam != MatchConfig.Draw) _audio.Play(playerWon ? SpadesSfx.MatchWin : SpadesSfx.MatchLose);
@@ -44,7 +44,7 @@ namespace Spades.Runtime
             var last = _engine.State.HandHistory[hands - 1];
             bool ranked = !mode.Quick && mode.ClassicTarget == SpadesConstants.DefaultWinningScore;
             if (ranked)
-                _submission.Prepare(playerName, _engine.Config.InitialSeed, myScore, oppScore, hands, playerWon);
+                _submission.Prepare(playerName, _engine.Config.InitialSeed, myScore, oppScore, hands, playerWon, avatarIndex);
 
             _resultView.Show(
                 playerWon,

@@ -11,6 +11,8 @@ jobs:
         with:
           node-version: 24
       - run: npm test --prefix worker
+      - run: npm ci --prefix worker
+      - run: npm run test:sockets --prefix worker
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x

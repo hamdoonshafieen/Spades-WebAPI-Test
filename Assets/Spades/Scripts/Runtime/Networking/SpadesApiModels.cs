@@ -6,6 +6,7 @@ namespace Spades.Runtime
     public sealed class MatchSubmissionRequest
     {
         public string playerName;
+        public int avatarId; // 1-based atlas ID, zero for legacy scores.
         public int teamScore;
         public int opponentScore;
         public int handsPlayed;
@@ -26,6 +27,7 @@ namespace Spades.Runtime
     public sealed class LeaderboardEntryDto
     {
         public string playerName;
+        public int avatarId; // 1-based atlas ID, zero for legacy scores.
         public int wins;
         public int matchesPlayed;
         public int bestScore;
