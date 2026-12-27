@@ -4,13 +4,15 @@
 
 I built the first playable version in approximately **three hours**, including the rules, bots, touch controls, audio and a leaderboard. I added Quick Spades, online rooms and optional playtest metrics in later iterations.
 
-**Unity 6000.7.0f1 · C# · uGUI · URP · DOTween · WebSockets · Cloudflare Workers · D1**
+**Unity 6000.7.0f1 · C# · UI Toolkit · URP · DOTween · WebSockets · Cloudflare Workers · D1**
 
-[Design case study](docs/CASE_STUDY.md) · [AI-assisted development](docs/AI_WORKFLOW.md) · [C# architecture](docs/ARCHITECTURE.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Android build](docs/HANDOFF.md)
+[Main menu preview](docs/main-menu.png) · [Design case study](docs/CASE_STUDY.md) · [AI-assisted development](docs/AI_WORKFLOW.md) · [C# architecture](docs/ARCHITECTURE.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Android build](docs/HANDOFF.md)
 
 ## Play a hand
 
-Open [Spades.unity](Assets/Spades/Scenes/Spades.unity) in Unity and press **Play** in portrait orientation. Pick a name and portrait, then choose **Quick** for a single hand.
+Open [Spades.unity](Assets/Spades/Scenes/Spades.unity) in Unity and press **Play** in portrait orientation. Tap your portrait to change it or edit your name beside it. Choose **Play Online** for matchmaking and private rooms, or pick **Classic** or **Quick** under **Play Solo** to play with bots. Quick takes one hand.
+
+The bottom row lets you open the **Table Shop**, check the **Leaderboard** or toggle sound. The shop icon previews your equipped table. The leaderboard has separate tabs for Solo Classic, Online Classic and Online Quick.
 
 1. Bid how many tricks you expect to win. Your partner sits opposite you.
 2. Tap a highlighted card. Follow the led suit when possible. Spades trump the other suits.
@@ -29,6 +31,21 @@ For multiplayer, choose **Play Online**, select the mode and tap **Find Match**.
 | Decision time | 20 seconds | 10 seconds |
 | Bidding | Nil through 13 | At least one each, seven per team at most |
 | Rankings | Local and online, scored separately | Online only |
+
+## Chips and table skins
+
+Tap your chip balance or **Table Shop** on the main menu to preview nine tables. Classic is free. You start with **300 chips**, enough for Jade Lotus (200) or Ruby Club (300). Select a design to see its price and the balance you would have left. **Buy & Equip** unlocks it immediately. Switching between owned tables is free.
+
+| Completed match | Win | Loss or draw |
+|---|---:|---:|
+| Quick | 50 chips | 25 chips |
+| Classic | 200 chips | 100 chips |
+
+The chip stack beside your name shows your current balance. Solo and online matches pay the same rewards. Leaving early earns nothing. The results screen shows your reward. Chips, purchases and the equipped table are saved on this device and shared across nicknames. Clearing app data resets them. Skins change only your view of the table.
+
+## Editing the interface
+
+Open [Spades.uxml](Assets/Spades/UI/Spades.uxml) in UI Builder to see the document hierarchy. Each screen has its own UXML template in [Assets/Spades/UI](Assets/Spades/UI). Edit shared styles in [Spades.uss](Assets/Spades/UI/Spades.uss). The [handoff](docs/HANDOFF.md) covers previewing screens and testing changes.
 
 ## Engineering highlights
 

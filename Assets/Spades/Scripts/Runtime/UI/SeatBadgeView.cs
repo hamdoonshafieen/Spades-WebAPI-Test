@@ -1,116 +1,56 @@
 using DG.Tweening;
 using Spades.Core;
-using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
+using static Spades.Runtime.MatchUI;
 
 namespace Spades.Runtime
 {
-    /// <summary>
-    /// Displays a seat's name, live bid/tricks badge, turn highlight, and preset emote popup.
-    /// </summary>
-    public sealed class SeatBadgeView : MonoBehaviour
+    internal sealed class SeatBadgeView
     {
-        [SerializeField] private Text _nameText;
-        [SerializeField] private Text _bidTricksText;
-        [SerializeField] private Image _turnHighlight;
-        [SerializeField] private RectTransform _emoteBubble;
-        [SerializeField] private Text _emoteText;
+        public readonly VisualElement Root;
+        private readonly Label _name, _bid, _emote;
+        private Tween _delay;
 
-        [SerializeField] private AvatarGraphic _avatar;
-        private Sequence _emoteTween;
-        private int _lastBid = int.MinValue;
-        private int _lastTricks = int.MinValue;
-
-        public void ShowAvatar(int index) => _avatar.Show(index);
-
-        private void OnDisable()
+        public SeatBadgeView(VisualElement root)
         {
-            KillTweens();
-            _bidTricksText.transform.DOKill();
-            _bidTricksText.transform.localScale = Vector3.one;
-            _turnHighlight.transform.DOKill();
-            _turnHighlight.gameObject.SetActive(false);
-            _emoteBubble.gameObject.SetActive(false);
-        }
-        private void OnDestroy() => KillTweens();
-
-        public void SetName(string displayName)
-        {
-            if (_nameText != null)
-                _nameText.text = displayName;
+            Root = root;
+            _name = root.Text("name");
+            _name.enableRichText = false;
+            _bid = root.Text("bid");
+            _emote = root.Text("emote");
         }
 
-        public void SetBidAndTricks(int bid, int tricks)
+        public void ShowAvatar(int index) => Root.Find("avatar").Portrait(index);
+        public void SetName(string value) => _name.text = value;
+        public void SetBidAndTricks(int bid,int tricks)
         {
-            if (_lastBid == bid && _lastTricks == tricks) return;
-            _lastBid = bid;
-            _lastTricks = tricks;
-
-            // These are individual counts. The partnership contract is settled at hand end.
-            bool nil = bid == SpadesConstants.NilBid;
-            _bidTricksText.color = nil && tricks > 0 ? new Color32(255, 148, 139, 255)
-                : bid > 0 && tricks >= bid ? new Color32(103, 250, 212, 255)
-                : new Color32(255, 218, 136, 255);
-            _bidTricksText.text = bid < 0 ? "BID  –" : nil ? $"NIL  ·  {tricks}" : $"{tricks} / {bid}";
+            bool nil = bid==SpadesConstants.NilBid;
+            _bid.style.color = (UnityEngine.Color)(nil && tricks>0 ? Coral : bid>0 && tricks>=bid ? Mint : Gold);
+            _bid.text = bid<0 ? "BID  –" : nil ? $"NIL  ·  {tricks}" : $"{tricks} / {bid}";
         }
-
-        public void PopBid()
-        {
-            var label = _bidTricksText.transform;
-            label.DOKill();
-            label.localScale = Vector3.one;
-            label.DOPunchScale(Vector3.one * 0.25f, 0.3f, 4, 0.55f);
-        }
-
+        public void PopBid() => Reveal(_bid,0,1.25f);
         public void SetTurnActive(bool active)
         {
-            if (_turnHighlight.gameObject.activeSelf == active) return;
-            var glow = _turnHighlight.transform;
-            glow.DOKill();
-            _turnHighlight.gameObject.SetActive(active);
-            if (!active) return;
-            glow.localScale = Vector3.one * 0.92f;
-            glow.DOScale(1f, 0.24f).SetEase(Ease.OutBack).OnComplete(() =>
-            {
-                glow.DOScale(1.035f, .72f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo);
-            });
+            if (active && !Root.ClassListContains("turn")) Reveal(Root);
+            Root.EnableInClassList("turn",active);
         }
-
         public void ShowEmote(EmoteType emote)
         {
-            if (_emoteBubble == null || _emoteText == null) return;
-
-            _emoteText.text = emote switch
+            _delay?.Kill();
+            _emote.text = emote switch
             {
-                EmoteType.GoodLuck => "GL!",
-                EmoteType.NicePlay => "Nice!",
-                EmoteType.Oops => "Oops!",
-                EmoteType.WellPlayed => "GG!",
-                _ => "..."
+                EmoteType.GoodLuck => "GL!", EmoteType.NicePlay => "Nice!",
+                EmoteType.Oops => "Oops!", EmoteType.WellPlayed => "GG!", _ => "..."
             };
-
-            KillTweens();
-            _emoteBubble.gameObject.SetActive(true);
-            _emoteBubble.localScale = Vector3.zero;
-            _emoteTween = DOTween.Sequence();
-            _emoteTween.Append(_emoteBubble.DOScale(1f, 0.2f).SetEase(Ease.OutBack));
-            _emoteTween.AppendInterval(1.4f);
-            _emoteTween.Append(_emoteBubble.DOScale(0f, 0.18f).SetEase(Ease.InBack));
-            _emoteTween.OnComplete(() =>
-            {
-                if (_emoteBubble != null)
-                    _emoteBubble.gameObject.SetActive(false);
-            });
-            _emoteTween.SetTarget(this);
+            _emote.Visible(true);
+            Reveal(_emote,0,.25f);
+            _delay = DOVirtual.DelayedCall(1.6f,()=>_emote.Visible(false)).SetTarget(Root);
         }
-
-        public void KillTweens()
+        public void Reset()
         {
-            if (_emoteTween != null && _emoteTween.IsActive())
-            {
-                _emoteTween.Kill();
-                _emoteTween = null;
-            }
+            _delay?.Kill();
+            _emote.Visible(false);
+            SetTurnActive(false);
         }
     }
 }

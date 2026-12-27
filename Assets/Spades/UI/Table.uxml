@@ -1,0 +1,92 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="Card" src="Card.uxml" />
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="screen">
+        <ui:VisualElement name="hud" class="row hud paint-Hud">
+            <ui:Label name="us" text="US" />
+            <ui:Label name="progress" text="HAND 1" />
+            <ui:Label name="them" text="THEM" />
+            <ui:Button name="scores">
+                <ui:Label name="caption" text="SCORES" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="sound">
+                <ui:Label name="caption" text="SOUND: ON" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="menu">
+                <ui:Label name="caption" text="MENU" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+        <ui:VisualElement name="board" class="board">
+            <ui:VisualElement name="inlay" class="inlay" />
+            <ui:Label name="broken" class="gold" text="SPADES BROKEN" />
+            <ui:VisualElement name="seat0" class="row seat seat0">
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:VisualElement class="badge">
+                    <ui:Label name="name" text="You" />
+                    <ui:Label name="bid" class="gold" text="BID –" />
+                </ui:VisualElement>
+                <ui:Label name="emote" class="bubble hidden" text="" />
+            </ui:VisualElement>
+            <ui:VisualElement name="seat1" class="row seat seat1">
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:VisualElement class="badge">
+                    <ui:Label name="name" text="West" />
+                    <ui:Label name="bid" class="gold" text="BID –" />
+                </ui:VisualElement>
+                <ui:Label name="emote" class="bubble hidden" text="" />
+            </ui:VisualElement>
+            <ui:VisualElement name="seat2" class="row seat seat2">
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:VisualElement class="badge">
+                    <ui:Label name="name" text="Partner" />
+                    <ui:Label name="bid" class="gold" text="BID –" />
+                </ui:VisualElement>
+                <ui:Label name="emote" class="bubble hidden" text="" />
+            </ui:VisualElement>
+            <ui:VisualElement name="seat3" class="row seat seat3">
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:VisualElement class="badge">
+                    <ui:Label name="name" text="East" />
+                    <ui:Label name="bid" class="gold" text="BID –" />
+                </ui:VisualElement>
+                <ui:Label name="emote" class="bubble hidden" text="" />
+            </ui:VisualElement>
+            <ui:Label name="timer" class="mint" text="20s" />
+            <ui:Label name="status" text="Your turn" />
+            <ui:VisualElement name="cards" class="cards">
+                <ui:Instance name="card0" class="slot hidden" template="Card" />
+                <ui:Instance name="card1" class="slot hidden" template="Card" />
+                <ui:Instance name="card2" class="slot hidden" template="Card" />
+                <ui:Instance name="card3" class="slot hidden" template="Card" />
+                <ui:Instance name="card4" class="slot hidden" template="Card" />
+                <ui:Instance name="card5" class="slot hidden" template="Card" />
+                <ui:Instance name="card6" class="slot hidden" template="Card" />
+                <ui:Instance name="card7" class="slot hidden" template="Card" />
+                <ui:Instance name="card8" class="slot hidden" template="Card" />
+                <ui:Instance name="card9" class="slot hidden" template="Card" />
+                <ui:Instance name="card10" class="slot hidden" template="Card" />
+                <ui:Instance name="card11" class="slot hidden" template="Card" />
+                <ui:Instance name="card12" class="slot hidden" template="Card" />
+                <ui:Instance name="card13" class="slot hidden" template="Card" />
+                <ui:Instance name="card14" class="slot hidden" template="Card" />
+                <ui:Instance name="card15" class="slot hidden" template="Card" />
+                <ui:Instance name="card16" class="slot hidden" template="Card" />
+                <ui:Instance name="card17" class="slot hidden" template="Card" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="row emotes">
+            <ui:Button name="emote0">
+                <ui:Label name="caption" text="GL!" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="emote1">
+                <ui:Label name="caption" text="Nice!" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="emote2">
+                <ui:Label name="caption" text="Oops!" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="emote3">
+                <ui:Label name="caption" text="GG!" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

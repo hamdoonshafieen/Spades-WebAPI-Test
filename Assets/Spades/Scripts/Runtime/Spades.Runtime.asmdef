@@ -3,7 +3,6 @@
     "rootNamespace": "Spades.Runtime",
     "references": [
         "Spades.Core",
-        "UnityEngine.UI",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="Home" src="Home.uxml" />
+    <ui:Template name="Table" src="Table.uxml" />
+    <ui:Template name="Profiles" src="Profiles.uxml" />
+    <ui:Template name="Shop" src="Shop.uxml" />
+    <ui:Template name="Lobby" src="Lobby.uxml" />
+    <ui:Template name="Rankings" src="Rankings.uxml" />
+    <ui:Template name="Bid" src="Bid.uxml" />
+    <ui:Template name="Scores" src="Scores.uxml" />
+    <ui:Template name="Results" src="Results.uxml" />
+    <ui:Template name="Leave" src="Leave.uxml" />
+    <Style src="Spades.uss" />
+    <ui:VisualElement name="felt" class="fill" picking-mode="Ignore" />
+    <ui:VisualElement name="safe" class="fill" picking-mode="Ignore">
+        <ui:Instance name="Home" class="layer" template="Home" />
+        <ui:Instance name="Table" class="layer hidden" template="Table" />
+        <ui:Instance name="Profiles" class="layer hidden" template="Profiles" />
+        <ui:Instance name="Shop" class="layer hidden" template="Shop" />
+        <ui:Instance name="Lobby" class="layer hidden" template="Lobby" />
+        <ui:Instance name="Rankings" class="layer hidden" template="Rankings" />
+        <ui:Instance name="Bid" class="layer hidden" template="Bid" />
+        <ui:Instance name="Scores" class="layer hidden" template="Scores" />
+        <ui:Instance name="Results" class="layer hidden" template="Results" />
+        <ui:Instance name="Leave" class="layer hidden" template="Leave" />
+        <ui:VisualElement name="effects" class="fill" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

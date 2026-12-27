@@ -1,0 +1,53 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet bid">
+            <ui:Label name="title" class="title" text="YOUR BID" />
+            <ui:Label name="hint" class="detail" text="" />
+            <ui:VisualElement name="bids" class="row wrap bids">
+                <ui:Button name="bid0" class="bid-value">
+                    <ui:Label name="caption" text="NIL" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid1" class="bid-value">
+                    <ui:Label name="caption" text="1" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid2" class="bid-value">
+                    <ui:Label name="caption" text="2" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid3" class="bid-value">
+                    <ui:Label name="caption" text="3" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid4" class="bid-value">
+                    <ui:Label name="caption" text="4" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid5" class="bid-value">
+                    <ui:Label name="caption" text="5" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid6" class="bid-value">
+                    <ui:Label name="caption" text="6" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid7" class="bid-value">
+                    <ui:Label name="caption" text="7" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid8" class="bid-value">
+                    <ui:Label name="caption" text="8" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid9" class="bid-value">
+                    <ui:Label name="caption" text="9" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid10" class="bid-value">
+                    <ui:Label name="caption" text="10" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid11" class="bid-value">
+                    <ui:Label name="caption" text="11" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid12" class="bid-value">
+                    <ui:Label name="caption" text="12" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="bid13" class="bid-value">
+                    <ui:Label name="caption" text="13" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

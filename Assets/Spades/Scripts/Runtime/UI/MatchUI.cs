@@ -1,6 +1,6 @@
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Spades.Runtime
 {
@@ -12,51 +12,40 @@ namespace Spades.Runtime
         public static readonly Color32 Mist = new Color32(183,209,232,255);
         public static readonly Color32 Ink = new Color32(9,24,46,255);
 
-        public static void Place(Component item, float x, float y, float w, float h)
+        public static T Require<T>(this VisualElement root,string name) where T : VisualElement =>
+            root.Q<T>(name) ?? throw new System.InvalidOperationException($"Missing {typeof(T).Name} '{name}' in {root.name}");
+        public static VisualElement Find(this VisualElement root,string name) => root.Require<VisualElement>(name);
+        public static Label Text(this VisualElement root,string name) => root.Require<Label>(name);
+        public static Button Click(this VisualElement root,string name,System.Action handler)
         {
-            var rect = (RectTransform)item.transform;
-            rect.anchorMin = rect.anchorMax = Vector2.one * .5f;
-            rect.sizeDelta = new Vector2(w,h);
-            rect.anchoredPosition = new Vector2(x,y);
+            var button = root.Require<Button>(name);
+            button.clicked += handler;
+            return button;
         }
-
-        public static RectTransform Tile(Transform parent, string name, float x, float y,
-            float w, float h, Color color, TableSkin.Style style = TableSkin.Style.Tile)
+        public static void Visible(this VisualElement item,bool visible) => item.EnableInClassList("hidden",!visible);
+        public static bool Shown(this VisualElement item) => !item.ClassListContains("hidden");
+        public static void Reveal(VisualElement target,float delay=0,float from=.86f)
         {
-            var image = new GameObject(name,typeof(RectTransform),typeof(Image)).GetComponent<Image>();
-            image.transform.SetParent(parent,false);
-            Place(image,x,y,w,h);
-            image.raycastTarget = false;
-            image.color = color;
-            image.gameObject.AddComponent<TableSkin>().Configure(style);
-            return image.rectTransform;
+            DOTween.Kill(target);
+            target.style.scale = new Scale(Vector3.one*from);
+            DOVirtual.Float(from,1,.27f,x=>target.style.scale = new Scale(Vector3.one*x))
+                .SetEase(Ease.OutBack).SetDelay(delay).SetTarget(target).SetUpdate(true);
         }
-
-        public static Text Label(Text source, Transform parent, string value, float x, float y,
-            float width, int size, Color color)
+        public static void Open(this VisualElement view)
         {
-            var t = new GameObject("Label",typeof(RectTransform),typeof(Text)).GetComponent<Text>();
-            t.transform.SetParent(parent,false);
-            Place(t,x,y,width,size*1.6f);
-            t.font = source.font;
-            t.fontStyle = FontStyle.Bold;
-            t.alignment = TextAnchor.MiddleCenter;
-            t.color = color;
-            t.supportRichText = false;
-            t.raycastTarget = false;
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = 14;
-            t.resizeTextMaxSize = t.fontSize = size;
-            t.text = value;
-            return t;
+            view.Visible(true);
+            Reveal(view.Find("sheet"));
         }
-
-        public static void Reveal(Transform target, float delay = 0, float from = .84f)
+        public static void Portrait(this VisualElement target,int id)
         {
-            target.DOKill();
-            target.localScale = Vector3.one * from;
-            target.DOScale(1,.32f).SetEase(Ease.OutBack).SetDelay(delay)
-                .SetLink(target.gameObject,LinkBehaviour.KillOnDisable);
+            if ((uint)id >= 36) throw new System.ArgumentOutOfRangeException(nameof(id));
+            target.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left,Length.Percent(id%6*20));
+            target.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top,Length.Percent(id/6*20));
+        }
+        public static void Select(this Button button,bool primary)
+        {
+            button.EnableInClassList("primary",primary);
+            button.Paint().Configure(primary ? TableSkin.Style.Primary : TableSkin.Style.Button);
         }
     }
 }

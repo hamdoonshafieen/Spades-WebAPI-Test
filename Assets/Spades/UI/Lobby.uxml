@@ -1,0 +1,57 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet lobby">
+            <ui:Label name="title" class="title" text="PLAY ONLINE" />
+            <ui:VisualElement name="modes" class="row">
+                <ui:Button name="fast">
+                    <ui:Label name="caption" text="QUICK" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="classic">
+                    <ui:Label name="caption" text="CLASSIC" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:Label name="detail" class="detail" text="Seven tricks • One hand • 10s turns" />
+            <ui:VisualElement name="options" class="options">
+                <ui:Button name="find" class="primary">
+                    <ui:Label name="caption" text="FIND MATCH" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Label class="gold" text="PRIVATE TABLE" />
+                <ui:Button name="create">
+                    <ui:Label name="caption" text="CREATE ROOM" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:VisualElement class="row">
+                    <ui:TextField name="code" class="input" max-length="8" />
+                    <ui:Button name="join" class="narrow">
+                        <ui:Label name="caption" text="JOIN" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:Button name="rankings">
+                    <ui:Label name="caption" text="ONLINE RANKINGS" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="waiting" class="options hidden">
+                <ui:VisualElement class="row">
+                    <ui:VisualElement name="seat0" class="waiting-seat paint-Tile">
+                        <ui:Label name="state" text="OPEN" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="seat1" class="waiting-seat paint-Tile">
+                        <ui:Label name="state" text="OPEN" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="seat2" class="waiting-seat paint-Tile">
+                        <ui:Label name="state" text="OPEN" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="seat3" class="waiting-seat paint-Tile">
+                        <ui:Label name="state" text="OPEN" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="start" class="primary">
+                    <ui:Label name="caption" text="START WITH BOTS" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:Button name="back">
+                <ui:Label name="caption" text="BACK TO MENU" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

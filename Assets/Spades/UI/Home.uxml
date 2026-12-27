@@ -1,0 +1,60 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="screen">
+        <ui:VisualElement class="row header">
+            <ui:Button name="profile" class="bare portrait">
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label class="small gold" text="EDIT" />
+            </ui:Button>
+            <ui:VisualElement class="namebox paint-Input">
+                <ui:Label name="nameHint" class="small gold" text="PLAYER NAME" />
+                <ui:TextField name="name" class="input" max-length="20" />
+            </ui:VisualElement>
+            <ui:Button name="wallet" class="wallet paint-Wallet">
+                <ui:Label name="balance" text="300" />
+            </ui:Button>
+        </ui:VisualElement>
+        <ui:VisualElement class="brand">
+            <ui:VisualElement name="crest" class="crest">
+                <ui:VisualElement class="spade" />
+            </ui:VisualElement>
+            <ui:Label class="logo" text="SPADES" />
+        </ui:VisualElement>
+        <ui:Button name="online" class="online paint-Online">
+            <ui:VisualElement class="avatar face first a15" picking-mode="Ignore" />
+            <ui:VisualElement class="avatar face second a8" picking-mode="Ignore" />
+            <ui:VisualElement class="avatar face third a0" picking-mode="Ignore" />
+            <ui:Label class="big" text="PLAY ONLINE" />
+            <ui:Label class="sub" text="Find a match or play with friends" />
+        </ui:Button>
+        <ui:VisualElement class="solo">
+            <ui:VisualElement class="row">
+                <ui:VisualElement class="rule" />
+                <ui:Label class="gold" text="PLAY SOLO" />
+                <ui:VisualElement class="rule" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row">
+                <ui:Button name="classic" class="mode paint-ClassicSolo">
+                    <ui:Label class="big" text="CLASSIC" />
+                    <ui:Label name="target" class="sub" text="First to 250" />
+                </ui:Button>
+                <ui:Button name="quick" class="mode paint-QuickSolo">
+                    <ui:Label class="big" text="QUICK" />
+                    <ui:Label class="sub" text="7 tricks • 1 hand" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="row dock">
+            <ui:Button name="tables" class="paint-Collection">
+                <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
+                <ui:Label name="caption" text="TABLE SHOP" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="rankings" class="paint-Rankings">
+                <ui:Label name="caption" text="LEADERBOARD" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="sound" class="paint-Speaker">
+                <ui:Label name="caption" text="SOUND: ON" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

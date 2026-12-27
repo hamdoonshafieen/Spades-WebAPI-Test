@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet leave">
+            <ui:Label name="title" class="title" text="LEAVE MATCH?" />
+            <ui:Label name="message" class="detail" text="Return to the main menu?" />
+            <ui:VisualElement class="row actions">
+                <ui:Button name="leave">
+                    <ui:Label name="caption" text="LEAVE" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="stay" class="primary">
+                    <ui:Label name="caption" text="KEEP PLAYING" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

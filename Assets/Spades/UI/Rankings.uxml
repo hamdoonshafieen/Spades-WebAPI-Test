@@ -1,0 +1,115 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet rankings">
+            <ui:VisualElement class="medal paint-Medal" />
+            <ui:Label name="title" class="title" text="LEADERBOARD" />
+            <ui:VisualElement class="row tabs">
+                <ui:Button name="tab0">
+                    <ui:Label name="caption" text="SOLO CLASSIC" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="tab1">
+                    <ui:Label name="caption" text="ONLINE CLASSIC" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="tab2">
+                    <ui:Label name="caption" text="ONLINE QUICK" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:Label name="status" class="mint sub" text="" />
+            <ui:VisualElement name="columns" class="row columns">
+                <ui:Label class="number" text="#" />
+                <ui:Label class="player" text="PLAYER" />
+                <ui:Label class="metric" text="WINS" />
+                <ui:Label class="metric" text="GAMES" />
+                <ui:Label class="metric" text="BEST" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank0" class="row rank paint-Tile">
+                <ui:Label class="number" text="01" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank1" class="row rank paint-Tile">
+                <ui:Label class="number" text="02" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank2" class="row rank paint-Tile">
+                <ui:Label class="number" text="03" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank3" class="row rank paint-Tile">
+                <ui:Label class="number" text="04" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank4" class="row rank paint-Tile">
+                <ui:Label class="number" text="05" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank5" class="row rank paint-Tile">
+                <ui:Label class="number" text="06" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank6" class="row rank paint-Tile">
+                <ui:Label class="number" text="07" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank7" class="row rank paint-Tile">
+                <ui:Label class="number" text="08" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank8" class="row rank paint-Tile">
+                <ui:Label class="number" text="09" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rank9" class="row rank paint-Tile">
+                <ui:Label class="number" text="10" />
+                <ui:VisualElement name="avatar" class="avatar " picking-mode="Ignore" />
+                <ui:Label name="player" class="player" text="Player" />
+                <ui:Label name="wins" class="metric mint" text="0" />
+                <ui:Label name="games" class="metric" text="0" />
+                <ui:Label name="best" class="metric" text="0" />
+            </ui:VisualElement>
+            <ui:Label name="body" class="detail" text="" />
+            <ui:Button name="retry" class="primary">
+                <ui:Label name="caption" text="RETRY" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="close">
+                <ui:Label name="caption" text="CLOSE" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

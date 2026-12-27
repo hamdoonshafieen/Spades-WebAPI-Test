@@ -3,73 +3,35 @@ using System;
 using System.Collections.Generic;
 using Spades.Core;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Spades.Runtime
 {
     /// <summary>Wires the scene and coordinates match boundaries and application lifecycle.</summary>
     public sealed class SpadesGameController : MonoBehaviour
     {
-        [Header("Core Services")]
-        [SerializeField] private TableEffects _effects;
+        [SerializeField] private UIDocument _document;
         [SerializeField] private CardSpriteLibrary _cardSprites;
-        [SerializeField] private CardViewPool _cardPool;
         [SerializeField] private SpadesAudio _audio;
         [SerializeField] private SpadesApiClient _apiClient;
-
-        [Header("Panels")]
-        [SerializeField] private GameObject _menuPanel;
-        [SerializeField] private RectTransform _menuCrest;
-        [SerializeField] private ProfilePicker _profiles;
-        [SerializeField] private GameObject _tablePanel;
-        [SerializeField] private BidPickerView _bidPicker;
-        [SerializeField] private ScoreboardView _scoreboard;
-        [SerializeField] private ResultView _resultView;
-        [SerializeField] private LeaderboardView _leaderboard;
-        [SerializeField] private Text _modeSummary;
-        [SerializeField] private GameModeConfig _classic;
-        [SerializeField] private GameModeConfig _quick;
+        [SerializeField] private GameModeConfig _classic, _quick;
         [SerializeField, Tooltip("Enable only for consenting playtest groups.")]
         private bool _recordPlaytests;
-        private GameModeConfig _mode;
+
         private readonly PlaytestMetrics _metrics = new PlaytestMetrics();
-        private bool _paused;
-        private bool _backgrounded;
-        private bool _confirmingLeave;
+        private readonly SeatBadgeView[] _seatBadges = new SeatBadgeView[4];
+        private VisualElement _tablePanel, _leaveDialog, _safe;
+        private Button _menuMute, _tableMute, _stayButton, _backToMenuButton;
+        private TableEffects _effects;
+        private ProfilePicker _profiles;
+        private BidPickerView _bidPicker;
+        private ScoreboardView _scoreboard;
+        private ResultView _resultView;
+        private GameModeConfig _mode;
+        private bool _paused, _backgrounded, _confirmingLeave;
         private float _previousScale;
-        [Header("Menu Controls")]
-        [SerializeField] private InputField _nameInput;
-        [SerializeField] private Button _playButton;
-        [SerializeField] private Button _quickButton;
-        [SerializeField] private Button _leaderboardButton;
-        [SerializeField] private Button _menuMuteButton;
-        [SerializeField] private Text _menuMuteLabel;
-
-        [Header("Table HUD")]
-        [SerializeField] private Text _handProgress;
-        [SerializeField] private Text _teamScoreText;
-        [SerializeField] private Text _oppScoreText;
-        [SerializeField] private TableSkin _scoreTracks;
-        [SerializeField] private TableInlay _tableInlay;
-        [SerializeField] private Text _statusBannerText;
-        [SerializeField] private Text _spadesBrokenText;
-        [SerializeField] private Text _timerText;
-        [SerializeField] private Button _scoreboardButton;
-        [SerializeField] private Button _tableMuteButton;
-        [SerializeField] private Text _tableMuteLabel;
-        [SerializeField] private Button _backToMenuButton;
-        [SerializeField] private GameObject _leaveDialog;
-        [SerializeField] private Text _leaveMessage;
-        [SerializeField] private Button _stayButton;
-        [SerializeField] private Button _leaveButton;
-        [SerializeField] private Button[] _emoteButtons; // 4 preset emotes
-
-        [Header("Table Anchors")]
-        [SerializeField] private RectTransform _handContainer;
-        [SerializeField] private RectTransform _trickContainer;
-        [SerializeField] private RectTransform _deckOrigin;
-        [SerializeField] private RectTransform[] _seatOrigins; // 0=South, 1=West, 2=North, 3=East
-        [SerializeField] private SeatBadgeView[] _seatBadges;
+        private Rect _lastSafeArea;
+        private Vector2Int _screen;
 
         private readonly SpadesGameEngine _engine = new SpadesGameEngine();
 
@@ -78,26 +40,52 @@ namespace Spades.Runtime
         private CardTablePresenter _cards;
         private MatchResultPresenter _results;
         private TurnController _turns;
+        private TableShop _shop;
         private OnlineLobby _lobby;
         private OnlineSession _online;
         private TurnCountdown _countdown;
 
-        private void Awake()
+        private void Start()
         {
-            ValidateReferences();
-            _countdown = new TurnCountdown(_timerText, _tableInlay);
-            _leaderboard.PortraitAtlas = _profiles.PortraitAtlas;
-            _lobby = new OnlineLobby(_menuMuteButton,_nameInput,_menuPanel.transform.parent,_leaderboard);
+            if (!_document || !_document.panelSettings || !_document.visualTreeAsset ||
+                !_classic || !_quick || _classic.Quick || !_quick.Quick || !_audio || !_cardSprites || !_apiClient)
+                throw new InvalidOperationException("Assign the UI document, mode configs and services.");
+
+            var root = _document.rootVisualElement;
+            _safe = root.Find("safe");
+            FitScreen();
+            Artwork.Bind(root);
+            var home = root.Find("Home");
+            _tablePanel = root.Find("Table");
+            _leaveDialog = root.Find("Leave");
+            _effects = new TableEffects(root.Find("effects"));
+            new TableInlay(root.Find("felt"),felt:true);
+            new TableInlay(home.Find("crest"),crest:true);
+            var inlay = new TableInlay(_tablePanel.Find("inlay"));
+            _bidPicker = new BidPickerView(root.Find("Bid"));
+            _scoreboard = new ScoreboardView(root.Find("Scores"));
+            _resultView = new ResultView(root.Find("Results"));
+            var leaderboard = new LeaderboardView(root.Find("Rankings"),_apiClient);
+            _profiles = new ProfilePicker(home,root.Find("Profiles"),_audio,_effects);
+            _countdown = new TurnCountdown(_tablePanel.Text("timer"),inlay);
+            _lobby = new OnlineLobby(home,root.Find("Lobby"),leaderboard);
+            _shop = new TableShop(home,root.Find("Shop"),inlay,_audio);
             _lobby.Connect += ConnectOnline;
             _lobby.Cancel += ReturnToMenu;
             _lobby.Start += () => _online?.Send("start");
-            _menu = new MainMenuPresenter(_menuPanel, _menuCrest, _profiles, _leaderboard, _modeSummary,
-                _classic, _quick, _nameInput, _playButton, _quickButton, _leaderboardButton, _audio, _effects,
-                StartMatch);
-            _hud = new TableHudPresenter(_engine, _seatBadges, _statusBannerText, _handProgress, _scoreTracks,
-                _teamScoreText, _oppScoreText, _spadesBrokenText, _effects, _audio, _emoteButtons);
-            _cards = new CardTablePresenter(_engine, _cardPool, _cardSprites, _handContainer, _trickContainer,
-                _deckOrigin, _seatOrigins, _hud, _scoreboard, _effects, _audio);
+            _menu = new MainMenuPresenter(home,leaderboard,_classic,_quick,_audio,_effects,StartMatch);
+            var emotes = new Button[4];
+            for(int i=0;i<4;i++)
+            {
+                _seatBadges[i] = new SeatBadgeView(_tablePanel.Find("seat"+i));
+                int emote = i;
+                emotes[i] = _tablePanel.Click("emote"+i,()=>_online?.Send("emote",emote));
+            }
+            _hud = new TableHudPresenter(_engine,_seatBadges,_tablePanel.Text("status"),
+                _tablePanel.Text("progress"),_tablePanel.Find("hud").Paint(),_tablePanel.Text("us"),
+                _tablePanel.Text("them"),_tablePanel.Text("broken"),_effects,_audio,emotes);
+            _cards = new CardTablePresenter(_engine,new CardViewPool(_tablePanel.Find("cards")),
+                _cardSprites,_tablePanel,_hud,_scoreboard,_effects,_audio);
             _results = new MatchResultPresenter(_resultView, _apiClient, _engine, _effects, _audio,
                 StartMatch, ReturnToMenu);
             _turns = new TurnController(this, _engine, _cards, _hud, _scoreboard, _bidPicker, _countdown,
@@ -113,23 +101,13 @@ namespace Spades.Runtime
             _engine.OnHandCompleted += HandleHandCompleted;
             _engine.OnMatchCompleted += HandleMatchCompleted;
 
-            for (int i = 0; _emoteButtons != null && i < _emoteButtons.Length; ++i)
-            {
-                int emote = i;
-                _emoteButtons[i].onClick.AddListener(() => _online?.Send("emote",emote));
-            }
             _audio.OnMuteChanged += UpdateMuteLabels;
-
-            _menuMuteButton.onClick.AddListener(ToggleMute);
-            _tableMuteButton.onClick.AddListener(ToggleMute);
-            _scoreboardButton.onClick.AddListener(OpenLiveScoreboard);
-            _backToMenuButton.onClick.AddListener(() => SetLeaveDialog(true));
-            _stayButton.onClick.AddListener(() => SetLeaveDialog(false));
-            _leaveButton.onClick.AddListener(ReturnToMenu);
-        }
-
-        private void Start()
-        {
+            _menuMute = home.Click("sound",ToggleMute);
+            _tableMute = _tablePanel.Click("sound",ToggleMute);
+            _tablePanel.Click("scores",OpenLiveScoreboard);
+            _backToMenuButton = _tablePanel.Click("menu",()=>SetLeaveDialog(true));
+            _stayButton = _leaveDialog.Click("stay",()=>SetLeaveDialog(false));
+            _leaveDialog.Click("leave",ReturnToMenu);
             UpdateMuteLabels(_audio.IsMuted);
             ShowMenu();
         }
@@ -147,15 +125,29 @@ namespace Spades.Runtime
             if (visible)
             {
                 _audio.Play(SpadesSfx.UiTap);
-                _leaveMessage.text = _online == null
+                _leaveDialog.Text("message").text = _online == null
                     ? "Return to the main menu?\nYour match progress will be lost."
                     : "Return to the main menu?\nThe online match continues while you decide.";
             }
-            _leaveDialog.SetActive(visible);
+            _leaveDialog.Visible(visible);
+            _tablePanel.SetEnabled(!visible);
             UpdatePause();
-            if (UnityEngine.EventSystems.EventSystem.current != null)
-                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(
-                    visible ? _stayButton.gameObject : _backToMenuButton.gameObject);
+            if (visible) _stayButton.Focus();
+            else _backToMenuButton.Focus();
+        }
+
+        private void FitScreen()
+        {
+            var safe = Screen.safeArea;
+            var screen = new Vector2Int(Screen.width,Screen.height);
+            if (_screen==screen && _lastSafeArea==safe) return;
+            if (screen.x<=0 || screen.y<=0) return;
+            _screen = screen;
+            _lastSafeArea = safe;
+            _safe.style.left = Length.Percent(100*safe.xMin/screen.x);
+            _safe.style.right = Length.Percent(100-100*safe.xMax/screen.x);
+            _safe.style.top = Length.Percent(100-100*safe.yMax/screen.y);
+            _safe.style.bottom = Length.Percent(100*safe.yMin/screen.y);
         }
 
         private void UpdatePause()
@@ -173,6 +165,7 @@ namespace Spades.Runtime
 
         private void Update()
         {
+            FitScreen();
             if (_paused) return;
             if (_online != null) _online.Tick();
             else _turns.Tick();
@@ -181,14 +174,15 @@ namespace Spades.Runtime
         private void OnDisable()
         {
             _menu?.Stop();
-            if (_timerText != null) _timerText.transform.DOKill();
-            if (_statusBannerText != null) _statusBannerText.transform.DOKill();
             if (_effects != null) _effects.Clear();
         }
 
         private void OnDestroy()
         {
             _online?.Dispose();
+            _cards?.ClearAllCards();
+            _scoreboard?.Hide();
+            if (_safe != null) _safe.Query<VisualElement>().ForEach(e=>DOTween.Kill(e));
             if (_paused) Time.timeScale = _previousScale;
             if (_turns != null)
             {
@@ -203,18 +197,6 @@ namespace Spades.Runtime
                 _audio.OnMuteChanged -= UpdateMuteLabels;
         }
 
-        private void ValidateReferences()
-        {
-            if (!_timerText || !_modeSummary || !_classic || !_quick || _classic.Quick || !_quick.Quick || !_quickButton)
-                throw new InvalidOperationException("Assign Classic and Quick configs and the Quick button.");
-            if (_scoreTracks == null || _tableInlay == null || _profiles == null || _menuCrest == null || _handProgress == null || _effects == null || _cardSprites == null || _cardPool == null || _audio == null)
-                throw new InvalidOperationException($"{nameof(SpadesGameController)} is missing core service references.");
-            if (_seatBadges == null || _seatBadges.Length != SpadesConstants.PlayerCount)
-                throw new InvalidOperationException($"{nameof(SpadesGameController)} requires 4 SeatBadgeView references.");
-            if (_seatOrigins == null || _seatOrigins.Length != SpadesConstants.PlayerCount)
-                throw new InvalidOperationException($"{nameof(SpadesGameController)} requires 4 seat origin RectTransforms.");
-        }
-
         private void ShowMenu()
         {
             _effects.Clear();
@@ -223,7 +205,8 @@ namespace Spades.Runtime
             _scoreboard.Hide();
             _results.Hide();
             _menu.Show();
-            _tablePanel.SetActive(false);
+            foreach(var seat in _seatBadges) seat.Reset();
+            _tablePanel.Visible(false);
         }
 
         private void ReturnToMenu()
@@ -246,7 +229,7 @@ namespace Spades.Runtime
                 return;
             }
             _online = new OnlineSession(this,_engine,_lobby,_cards,_hud,_seatBadges,_bidPicker,
-                _scoreboard,_resultView,_countdown,_audio,_effects,EnterOnline,ReturnToMenu);
+                _scoreboard,_resultView,_countdown,_audio,_effects,EnterOnline,ReturnToMenu,_shop);
             _online.Connect(_apiClient.BaseUrl,_menu.PlayerName,_profiles.Selected,quick,action,code);
         }
 
@@ -257,7 +240,7 @@ namespace Spades.Runtime
             _effects.Clear();
             _menu.Hide();
             _results.Hide();
-            _tablePanel.SetActive(true);
+            _tablePanel.Visible(true);
             var config = MatchConfig.Default(0);
             config.Quick = quick;
             _engine.StartNewMatch(config);
@@ -273,7 +256,7 @@ namespace Spades.Runtime
             _turns.BeginMatch(mode.TurnSeconds);
             _menu.Hide();
             _results.Hide();
-            _tablePanel.SetActive(true);
+            _tablePanel.Visible(true);
             _scoreboard.Hide();
 
             for (int i = 0; i < SpadesConstants.PlayerCount; i++)
@@ -294,8 +277,8 @@ namespace Spades.Runtime
         private void UpdateMuteLabels(bool muted)
         {
             string label = muted ? "SOUND: OFF" : "SOUND: ON";
-            if (_menuMuteLabel != null) _menuMuteLabel.text = label;
-            if (_tableMuteLabel != null) _tableMuteLabel.text = label;
+            _menuMute.Text("caption").text = _tableMute.Text("caption").text = label;
+            _menuMute.Paint().Configure(TableSkin.Style.Speaker,muted ? 1 : 0);
         }
 
         private void OpenLiveScoreboard()
@@ -330,6 +313,7 @@ namespace Spades.Runtime
         {
             _metrics.Finish(true);
             _results.Show(winningTeam, _mode, _menu.PlayerName, _profiles.Selected);
+            _resultView.ShowReward(_shop.Award(_mode.Quick, winningTeam));
         }
     }
 }

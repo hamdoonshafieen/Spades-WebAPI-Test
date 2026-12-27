@@ -1,0 +1,64 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet results">
+            <ui:VisualElement name="medal" class="medal paint-Medal" />
+            <ui:Label name="title" class="title" text="VICTORY!" />
+            <ui:Label name="margin" class="detail" text="" />
+            <ui:VisualElement class="row scores-row">
+                <ui:VisualElement name="us" class="score paint-Tile mint">
+                    <ui:Label text="US" />
+                    <ui:Label name="value" class="score-number" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement name="them" class="score paint-Tile coral">
+                    <ui:Label text="THEM" />
+                    <ui:Label name="value" class="score-number" text="0" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="row final">
+                <ui:Label name="hand" class="gold" text="FINAL HAND   /   1" />
+                <ui:VisualElement class="row money">
+                    <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                    <ui:Label name="reward" class="gold" text="+50" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="row line">
+                <ui:Label name="us0" text="0" />
+                <ui:Label class="muted" text="Tricks / bid" />
+                <ui:Label name="them0" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row line">
+                <ui:Label name="us1" text="0" />
+                <ui:Label class="muted" text="Contract" />
+                <ui:Label name="them1" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row line">
+                <ui:Label name="us2" text="0" />
+                <ui:Label class="muted" text="Nil" />
+                <ui:Label name="them2" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row line">
+                <ui:Label name="us3" text="0" />
+                <ui:Label class="muted" text="Bag penalty" />
+                <ui:Label name="them3" text="0" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row line total">
+                <ui:Label name="us4" text="0" />
+                <ui:Label class="muted" text="Hand total" />
+                <ui:Label name="them4" text="0" />
+            </ui:VisualElement>
+            <ui:Label name="status" class="detail" text="" />
+            <ui:Button name="retry">
+                <ui:Label name="caption" text="RETRY UPLOAD" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:VisualElement class="row actions">
+                <ui:Button name="again" class="primary wide">
+                    <ui:Label name="caption" text="PLAY AGAIN" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="menu" class="narrow">
+                    <ui:Label name="caption" text="MENU" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -15,7 +15,7 @@ I turned that failure into two cases in [QuickTests.cs](../Assets/Spades/Tests/E
 | A new deal could replace a live hand | Restrict redeals to valid hand boundaries | [Engine regression tests](../Assets/Spades/Tests/EditMode) |
 | A lost response could duplicate a score | Reuse the match ID and let a unique database key decide the first write | [SQLite API cases](../worker/test/api.test.js) |
 | A reconnect could expose the wrong hand | Bind a seat to its connection and send a private snapshot | [Four-client WebSocket scenario](../worker/integration/sockets.js) |
-| Generated scene changes could lose prefab references | Validate serialized references when building the scene | [Scene builder](../Assets/Spades/Scripts/Editor/SpadesSceneBuilder.cs) |
+| Generated scene changes could lose UI document references | Validate serialized references when building the scene | [Scene builder](../Assets/Spades/Scripts/Editor/SpadesSceneBuilder.cs) |
 
 ## Game feel
 

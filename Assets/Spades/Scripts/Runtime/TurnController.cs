@@ -54,7 +54,7 @@ namespace Spades.Runtime
 
         public void Tick()
         {
-            if (!_scoreboard.gameObject.activeSelf && _countdown.Tick(Time.deltaTime))
+            if (!_scoreboard.IsOpen && _countdown.Tick(Time.deltaTime))
             {
                 _metrics.Timeout();
                 AutoPlayForHuman();
@@ -154,7 +154,7 @@ namespace Spades.Runtime
         private IEnumerator BotTurnRoutine(int seat, GamePhase phase)
         {
             yield return phase == GamePhase.Playing ? PlayDelay : BidDelay;
-            while (_scoreboard.gameObject.activeSelf) yield return null;
+            while (_scoreboard.IsOpen) yield return null;
 
             _turnCoroutine = null;
             _engine.State.FillPlayerView(seat, _botView);

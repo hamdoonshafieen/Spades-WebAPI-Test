@@ -1,76 +1,46 @@
 using System;
 using Spades.Core;
-using DG.Tweening;
-using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
+using static Spades.Runtime.MatchUI;
 
 namespace Spades.Runtime
 {
-    /// <summary>
-    /// uGUI bid picker allowing selection from 0 (Nil) to 13.
-    /// </summary>
-    public sealed class BidPickerView : MonoBehaviour
+    internal sealed class BidPickerView
     {
-        [SerializeField] private RectTransform _panel;
-        [SerializeField] private Button[] _bidButtons; // Index 0..13
-        [SerializeField] private Text _hintText;
+        private readonly VisualElement _view;
+        private readonly Button[] _buttons = new Button[14];
+        private Action<int> _selected;
 
-        private Action<int> _onBidSelected;
-
-        private void Awake()
+        public BidPickerView(VisualElement view)
         {
-            if (_bidButtons == null || _bidButtons.Length != 14)
-                throw new InvalidOperationException($"{nameof(BidPickerView)} requires exactly 14 bid buttons (0..13).");
-
-            for (int i = 0; i < _bidButtons.Length; i++)
+            _view = view;
+            for (int i=0;i<_buttons.Length;i++)
             {
-                int capturedBid = i;
-                _bidButtons[i].onClick.AddListener(() => _onBidSelected?.Invoke(capturedBid));
+                int bid = i;
+                _buttons[i] = view.Click("bid"+i,()=>_selected?.Invoke(bid));
             }
         }
 
-        private void OnDisable() => _panel.DOKill();
-        private void OnDestroy() => _panel.DOKill();
-
-        public void Show(bool quick, int partnerBid, Action<int> onBidSelected)
+        public void Show(bool quick,int partnerBid,Action<int> onBidSelected)
         {
-            _onBidSelected = onBidSelected;
+            _selected = onBidSelected;
             int limit = quick ? MatchConfig.QuickBidLimit(partnerBid) : 13;
-            string partner = partnerBid < 0 ? "Reserve one for partner" : $"Partner bid {partnerBid}";
-            _hintText.text = quick ? $"{partner} • 7 tricks" : "Bid how many you can win. Nil means zero.";
-            for (int i = 0; i < _bidButtons.Length; i++)
+            string partner = partnerBid<0 ? "Reserve one for partner" : $"Partner bid {partnerBid}";
+            _view.Text("hint").text = quick ? $"{partner} • 7 tricks" : "Bid how many you can win. Nil means zero.";
+            _view.Find("bids").EnableInClassList("fast",quick);
+            _view.Open();
+            for(int i=0;i<_buttons.Length;i++)
             {
-                var tile = (RectTransform)_bidButtons[i].transform;
-                tile.gameObject.SetActive(!quick || (i >= 1 && i <= limit));
-                if (!tile.gameObject.activeSelf) continue;
-                int index = quick ? i - 1 : i;
-                int columns = quick ? 4 : 5;
-                int row = index / columns;
-                int count = Mathf.Min(columns, (quick ? limit : 14) - row * columns);
-                tile.anchoredPosition = new Vector2((index % columns - (count - 1) / 2f) * 150,
-                    quick ? (limit <= 4 ? -30 : 36 - row * 140) : 78 - row * 116);
-            }
-
-            gameObject.SetActive(true);
-            _panel.DOKill();
-            _panel.localScale = new Vector3(0.91f, 0.8f, 1f);
-            var entrance = DOTween.Sequence().SetTarget(_panel);
-            entrance.Append(_panel.DOScale(1f, 0.23f).SetEase(Ease.OutBack));
-            for (int i = 0; i < _bidButtons.Length; i++)
-            {
-                var tile = _bidButtons[i].transform;
-                if (!tile.gameObject.activeSelf) continue;
-                tile.localScale = Vector3.one * 0.74f;
-                float delay = 0.034f * (i / 5) + 0.015f * (i % 5);
-                entrance.Insert(delay, tile.DOScale(1f, 0.22f).SetEase(Ease.OutBack));
+                bool visible = !quick || (i>0 && i<=limit);
+                _buttons[i].Visible(visible);
+                if (visible) Reveal(_buttons[i],i*.01f);
             }
         }
 
         public void Hide()
         {
-            _onBidSelected = null;
-            _panel.DOKill();
-            gameObject.SetActive(false);
+            _selected = null;
+            _view.Visible(false);
         }
     }
 }

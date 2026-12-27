@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Spades.Core;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Spades.Runtime
 {
@@ -20,27 +21,26 @@ namespace Spades.Runtime
         private readonly SpadesGameEngine _engine;
         private readonly CardViewPool _cardPool;
         private readonly CardSpriteLibrary _cardSprites;
-        private readonly RectTransform _handContainer;
-        private readonly RectTransform _trickContainer;
-        private readonly RectTransform _deckOrigin;
-        private readonly RectTransform[] _seatOrigins;
+        private readonly VisualElement _table;
+        private static readonly Vector2[] Origins =
+        {
+            new Vector2(0,-380), new Vector2(-380,10), new Vector2(0,390), new Vector2(380,10)
+        };
+        private Vector2 HandOffset => new Vector2(0, 292 - _table.parent.layout.height*.57f);
+
         private readonly TableHudPresenter _hud;
         private readonly ScoreboardView _scoreboard;
         private readonly TableEffects _effects;
         private readonly SpadesAudio _audio;
 
         public CardTablePresenter(SpadesGameEngine engine, CardViewPool cardPool,
-                CardSpriteLibrary cardSprites, RectTransform handContainer, RectTransform trickContainer,
-                RectTransform deckOrigin, RectTransform[] seatOrigins, TableHudPresenter hud, ScoreboardView scoreboard,
+                CardSpriteLibrary cardSprites, VisualElement table, TableHudPresenter hud, ScoreboardView scoreboard,
                 TableEffects effects, SpadesAudio audio)
         {
             _engine = engine;
             _cardPool = cardPool;
             _cardSprites = cardSprites;
-            _handContainer = handContainer;
-            _trickContainer = trickContainer;
-            _deckOrigin = deckOrigin;
-            _seatOrigins = seatOrigins;
+            _table = table;
             _hud = hud;
             _scoreboard = scoreboard;
             _effects = effects;
@@ -56,14 +56,11 @@ namespace Spades.Runtime
             _hud.Status = $"Hand {handNumber} — Dealing...";
             _hud.Refresh();
 
-            Canvas.ForceUpdateCanvases();
             var hand = _engine.State.Hands[HumanSeat];
             for (int i = 0; i < hand.Count; i++)
             {
-                CardView cv = _cardPool.Acquire(_handContainer);
-                cv.Setup(hand[i], _cardSprites, faceUp: true, interactive: false, onClick);
-                cv.RectTransform.position = _deckOrigin.position;
-                cv.transform.localScale = Vector3.one * 0.45f;
+                CardView cv = _cardPool.Acquire();
+                cv.Setup(hand[i], _cardSprites, onClick);
                 _handViews.Add(cv);
             }
 
@@ -74,7 +71,7 @@ namespace Spades.Runtime
         {
             int count = _handViews.Count;
             yield return new WaitForSeconds((count - 1) * DealInterval + CardView.DealDuration);
-            while (_scoreboard.gameObject.activeSelf) yield return null;
+            while (_scoreboard.IsOpen) yield return null;
             _hud.Status = "Place your bids";
         }
 
@@ -89,15 +86,13 @@ namespace Spades.Runtime
                 SetHumanCardsInteractive(false, highlightLegal: false);
                 cardView.SetInteractive(false);
                 cardView.SetLegal(true);
-                cardView.RectTransform.SetParent(_trickContainer, true);
                 LayoutHumanHand(dealing: false);
             }
             else
             {
-                cardView = _cardPool.Acquire(_trickContainer);
-                cardView.Setup(card, _cardSprites, faceUp: true, interactive: false, null);
-                cardView.RectTransform.anchoredPosition = _seatOrigins[seat].anchoredPosition;
-                cardView.transform.localScale = Vector3.one * 0.65f;
+                cardView = _cardPool.Acquire();
+                cardView.Setup(card, _cardSprites, null);
+                cardView.Pose(Origins[seat],0,.65f);
             }
 
             _trickViews[seat] = cardView;
@@ -106,17 +101,16 @@ namespace Spades.Runtime
 
         public void RestorePlay(PlayedCard play)
         {
-            var view = _cardPool.Acquire(_trickContainer);
-            view.Setup(play.Card,_cardSprites,true,false,null);
-            view.RectTransform.anchoredPosition = CardLayout.GetTrickSlotOffset(play.Seat);
-            view.RectTransform.localRotation = Quaternion.Euler(0,0,CardLayout.GetTrickSlotRotation(play.Seat));
+            var view = _cardPool.Acquire();
+            view.Setup(play.Card,_cardSprites,null);
+            view.Pose(CardLayout.GetTrickSlotOffset(play.Seat),CardLayout.GetTrickSlotRotation(play.Seat),.88f);
             _trickViews[play.Seat] = view;
         }
 
         public void Land(int seat,bool broke)
         {
-            if (!_scoreboard.gameObject.activeSelf && _trickViews[seat] != null)
-                _effects.Land(_trickViews[seat].RectTransform,broke);
+            if (!_scoreboard.IsOpen && _trickViews[seat] != null)
+                _effects.Land(_trickViews[seat].Root,broke);
         }
 
         public IEnumerator FinishPlay(int seat, bool brokeSpades)
@@ -131,7 +125,7 @@ namespace Spades.Runtime
                 _hud.Status = "Spades trump all suits!";
                 yield return new WaitForSeconds(_engine.State.HandNumber == 1 ? 0.95f : 0.38f);
             }
-            while (_scoreboard.gameObject.activeSelf) yield return null;
+            while (_scoreboard.IsOpen) yield return null;
         }
 
         public IEnumerator CollectTrickRoutine(int winnerSeat)
@@ -141,17 +135,17 @@ namespace Spades.Runtime
             bool ourTrick = winnerSeat % 2 == 0;
             if (ourTrick) _audio.Play(SpadesSfx.TrickWin, 0.78f);
             var winner = _trickViews[winnerSeat];
-            winner.transform.SetAsLastSibling();
+            winner.Root.BringToFront();
             winner.AnimateTo(CardLayout.GetTrickSlotOffset(winnerSeat), 0f, 1.06f, 0.18f, Ease.OutBack);
-            if (!_scoreboard.gameObject.activeSelf)
-                _effects.Win(winner.RectTransform, ourTrick);
+            if (!_scoreboard.IsOpen)
+                _effects.Win(winner.Root, ourTrick);
             _hud.Highlight(winnerSeat);
 
             yield return WinnerHold;
-            while (_scoreboard.gameObject.activeSelf) yield return null;
+            while (_scoreboard.IsOpen) yield return null;
             _audio.Play(SpadesSfx.CardCollect, 0.76f);
 
-            Vector2 targetPos = _seatOrigins[winnerSeat].anchoredPosition;
+            Vector2 targetPos = Origins[winnerSeat];
             for (int i = 0; i < SpadesConstants.PlayerCount; i++)
             {
                 // Keep the winning card on top and let it leave the table last.
@@ -170,7 +164,7 @@ namespace Spades.Runtime
                 }
             }
 
-            while (_scoreboard.gameObject.activeSelf) yield return null;
+            while (_scoreboard.IsOpen) yield return null;
         }
 
         public void SetHumanCardsInteractive(bool interactive, bool highlightLegal)
@@ -186,8 +180,8 @@ namespace Spades.Runtime
                 cv.SetInteractive(interactive && legal);
                 if (interactive && legal)
                 {
-                    Vector2 rest = CardLayout.HandPosition(i, _handViews.Count, _handContainer.rect.width, out float angle);
-                    cv.AnimateTo(rest + Vector2.up * 22f, angle, 1f, .2f, Ease.OutBack, .009f * i);
+                    Vector2 rest = CardLayout.HandPosition(i, _handViews.Count, 1044f, out float angle);
+                    cv.AnimateTo(HandOffset + rest + Vector2.up * 22f, angle, 1f, .2f, Ease.OutBack, .009f * i);
                 }
             }
         }
@@ -197,12 +191,12 @@ namespace Spades.Runtime
             int count = _handViews.Count;
             if (count == 0) return;
 
-            float width = _handContainer.rect.width;
+            float width = 1044f;
             for (int i = 0; i < count; i++)
             {
                 Vector2 pos = CardLayout.HandPosition(i, count, width, out float rot);
                 CardView card = _handViews[i];
-                card.transform.SetSiblingIndex(i);
+                pos += HandOffset;
                 if (dealing)
                     card.Deal(pos, rot, i * DealInterval, _cardSprites, _audio, i);
                 else

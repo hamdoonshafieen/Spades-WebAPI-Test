@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:Button name="card" class="card">
+        <ui:VisualElement name="front" class="fill" picking-mode="Ignore">
+            <ui:Label name="rank" text="A" />
+            <ui:VisualElement name="corner" class="suit" picking-mode="Ignore" />
+            <ui:VisualElement name="symbol" class="suit" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="dim" class="fill hidden" picking-mode="Ignore" />
+    </ui:Button>
+</ui:UXML>

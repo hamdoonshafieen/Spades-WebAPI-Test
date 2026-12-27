@@ -1,0 +1,88 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet scores">
+            <ui:Label name="title" class="title" text="MATCH SCORE" />
+            <ui:Label name="lead" class="big" text="All tied up" />
+            <ui:VisualElement class="row scores-row">
+                <ui:VisualElement name="us" class="score paint-Tile mint">
+                    <ui:Label text="US" />
+                    <ui:Label name="value" class="score-number" text="0" />
+                    <ui:Label name="bags" class="small" text="BAGS   0 / 10" />
+                    <ui:VisualElement class="row">
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="them" class="score paint-Tile coral">
+                    <ui:Label text="THEM" />
+                    <ui:Label name="value" class="score-number" text="0" />
+                    <ui:Label name="bags" class="small" text="BAGS   0 / 10" />
+                    <ui:VisualElement class="row">
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                        <ui:VisualElement class="pip" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="history">
+                <ui:VisualElement class="row page">
+                    <ui:Button name="previous">
+                        <ui:Label name="caption" text="&lt;" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Label name="hand" class="gold" text="HAND 1" />
+                    <ui:Button name="next">
+                        <ui:Label name="caption" text="&gt;" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:VisualElement class="row line">
+                    <ui:Label name="us0" text="0" />
+                    <ui:Label class="muted" text="Tricks / bid" />
+                    <ui:Label name="them0" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row line">
+                    <ui:Label name="us1" text="0" />
+                    <ui:Label class="muted" text="Contract" />
+                    <ui:Label name="them1" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row line">
+                    <ui:Label name="us2" text="0" />
+                    <ui:Label class="muted" text="Nil" />
+                    <ui:Label name="them2" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row line">
+                    <ui:Label name="us3" text="0" />
+                    <ui:Label class="muted" text="Bag penalty" />
+                    <ui:Label name="them3" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row line total">
+                    <ui:Label name="us4" text="0" />
+                    <ui:Label class="muted" text="Hand total" />
+                    <ui:Label name="them4" text="0" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="rules" class="detail hidden" text="" />
+            <ui:Button name="close">
+                <ui:Label name="caption" text="CLOSE" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="deal" class="primary hidden">
+                <ui:Label name="caption" text="NEXT HAND" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

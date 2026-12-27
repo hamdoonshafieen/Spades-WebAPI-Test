@@ -12,14 +12,14 @@ FILES = (
     "worker/schema.sql", "worker/wrangler.example.toml",
 )
 PATTERNS = (
-    "docs/*.md", "Assets/*.meta", "Assets/DefaultVolumeProfile.asset",
+    "docs/*.md", "docs/main-menu.png", "Assets/*.meta", "Assets/DefaultVolumeProfile.asset",
     "Assets/UniversalRenderPipelineGlobalSettings.asset", "Assets/Spades/**/*", "Assets/Resources/**/*",
     "Assets/Plugins/Demigiant.meta", "Assets/Plugins/Demigiant/DOTween.meta",
     "Assets/Plugins/Demigiant/DOTween/**/*",
     "ProjectSettings/*.asset", "ProjectSettings/ProjectVersion.txt",
     "ProjectSettings/*.policy", "worker/integration/*.capnp", "worker/integration/*.js", "worker/src/**/*.js", "worker/test/**/*.js",
 )
-ASSET_TYPES = {".cs", ".asmdef", ".asset", ".prefab", ".unity", ".mat", ".shader",
+ASSET_TYPES = {".uxml", ".uss", ".tss", ".cs", ".asmdef", ".asset", ".prefab", ".unity", ".mat", ".shader",
                ".wav", ".png", ".jpg", ".dll", ".xml", ".txt", ".meta"}
 
 

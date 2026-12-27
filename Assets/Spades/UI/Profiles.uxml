@@ -1,0 +1,121 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet profiles">
+            <ui:Label name="title" class="title" text="CHOOSE YOUR PORTRAIT" />
+            <ui:VisualElement class="row wrap portraits">
+                <ui:Button name="face0" class="bare choice">
+                    <ui:VisualElement class="avatar a0" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face1" class="bare choice">
+                    <ui:VisualElement class="avatar a1" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face2" class="bare choice">
+                    <ui:VisualElement class="avatar a2" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face3" class="bare choice">
+                    <ui:VisualElement class="avatar a3" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face4" class="bare choice">
+                    <ui:VisualElement class="avatar a4" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face5" class="bare choice">
+                    <ui:VisualElement class="avatar a5" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face6" class="bare choice">
+                    <ui:VisualElement class="avatar a6" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face7" class="bare choice">
+                    <ui:VisualElement class="avatar a7" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face8" class="bare choice">
+                    <ui:VisualElement class="avatar a8" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face9" class="bare choice">
+                    <ui:VisualElement class="avatar a9" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face10" class="bare choice">
+                    <ui:VisualElement class="avatar a10" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face11" class="bare choice">
+                    <ui:VisualElement class="avatar a11" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face12" class="bare choice">
+                    <ui:VisualElement class="avatar a12" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face13" class="bare choice">
+                    <ui:VisualElement class="avatar a13" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face14" class="bare choice">
+                    <ui:VisualElement class="avatar a14" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face15" class="bare choice">
+                    <ui:VisualElement class="avatar a15" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face16" class="bare choice">
+                    <ui:VisualElement class="avatar a16" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face17" class="bare choice">
+                    <ui:VisualElement class="avatar a17" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face18" class="bare choice">
+                    <ui:VisualElement class="avatar a18" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face19" class="bare choice">
+                    <ui:VisualElement class="avatar a19" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face20" class="bare choice">
+                    <ui:VisualElement class="avatar a20" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face21" class="bare choice">
+                    <ui:VisualElement class="avatar a21" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face22" class="bare choice">
+                    <ui:VisualElement class="avatar a22" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face23" class="bare choice">
+                    <ui:VisualElement class="avatar a23" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face24" class="bare choice">
+                    <ui:VisualElement class="avatar a24" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face25" class="bare choice">
+                    <ui:VisualElement class="avatar a25" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face26" class="bare choice">
+                    <ui:VisualElement class="avatar a26" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face27" class="bare choice">
+                    <ui:VisualElement class="avatar a27" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face28" class="bare choice">
+                    <ui:VisualElement class="avatar a28" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face29" class="bare choice">
+                    <ui:VisualElement class="avatar a29" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face30" class="bare choice">
+                    <ui:VisualElement class="avatar a30" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face31" class="bare choice">
+                    <ui:VisualElement class="avatar a31" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face32" class="bare choice">
+                    <ui:VisualElement class="avatar a32" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face33" class="bare choice">
+                    <ui:VisualElement class="avatar a33" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face34" class="bare choice">
+                    <ui:VisualElement class="avatar a34" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="face35" class="bare choice">
+                    <ui:VisualElement class="avatar a35" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:Button name="back">
+                <ui:Label name="caption" text="CANCEL" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

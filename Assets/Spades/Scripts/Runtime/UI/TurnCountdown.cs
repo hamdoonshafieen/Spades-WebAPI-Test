@@ -1,12 +1,12 @@
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Spades.Runtime
 {
     internal sealed class TurnCountdown
     {
-        private readonly Text _timerText;
+        private readonly Label _timerText;
         private readonly TableInlay _tableInlay;
         private int _duration;
         private float _remaining;
@@ -15,7 +15,7 @@ namespace Spades.Runtime
 
         public float Elapsed => _duration - _remaining;
 
-        public TurnCountdown(Text timerText, TableInlay inlay)
+        public TurnCountdown(Label timerText, TableInlay inlay)
         {
             _timerText = timerText;
             _tableInlay = inlay;
@@ -33,9 +33,9 @@ namespace Spades.Runtime
         {
             _active = false;
             _tableInlay.SetCountdown(0);
-            _timerText.transform.DOKill();
-            _timerText.transform.localScale = Vector3.one;
-            _timerText.gameObject.SetActive(false);
+            DOTween.Kill(_timerText);
+            _timerText.style.scale = new Scale(Vector3.one);
+            _timerText.Visible(false);
         }
 
         // Report expiration once, even if the controller waits for a transition.
@@ -48,15 +48,12 @@ namespace Spades.Runtime
             {
                 _displayedSeconds = seconds;
                 _tableInlay.SetCountdown(seconds, _duration);
-                _timerText.color = seconds <= 5 ? new Color32(255, 131, 114, 255) : new Color32(121, 255, 220, 255);
-                _timerText.gameObject.SetActive(true);
+                _timerText.style.color = (UnityEngine.Color)(seconds <= 5 ? new Color32(255, 131, 114, 255) : new Color32(121, 255, 220, 255));
+                _timerText.Visible(true);
                 _timerText.text = $"{seconds}s";
                 if (seconds > 0 && seconds <= 5)
                 {
-                    var timer = _timerText.transform;
-                    timer.DOKill();
-                    timer.localScale = Vector3.one;
-                    timer.DOPunchScale(Vector3.one * 0.22f, 0.28f, 3, 0.5f);
+                    MatchUI.Reveal(_timerText,0,1.24f);
                 }
             }
 

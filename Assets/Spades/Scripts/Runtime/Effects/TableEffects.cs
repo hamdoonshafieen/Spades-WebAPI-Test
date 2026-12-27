@@ -1,15 +1,13 @@
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Spades.Runtime
 {
     // All particles share one non-interactive mesh. Coordinates are in canvas units.
-    [RequireComponent(typeof(CanvasRenderer))]
-    public sealed class TableEffects : Graphic
+    internal sealed class TableEffects
     {
         private enum Cue { Landing, Trump, Win, Capture, Celebration, Confetti, Bid, Glint }
-        // Each shape occupies a separate UV range in StarOverlay.shader.
         private enum Shape { Star, Glow, Ring, Ribbon, Spark }
         private static readonly Color32 Gold = new Color32(255, 210, 81, 255);
         private static readonly Color32 Mint = new Color32(68, 255, 210, 255);
@@ -28,16 +26,26 @@ namespace Spades.Runtime
             public Tween Animation;
         }
 
-        protected override void Awake()
+        private readonly VisualElement view;
+        private readonly ArtMesh buffer = new ArtMesh();
+
+        public TableEffects(VisualElement element)
         {
-            base.Awake();
-            if (m_Material == null)
-                throw new System.InvalidOperationException("TableEffects requires the StarOverlay material.");
+            view = element;
+            view.generateVisualContent += ctx =>
+            {
+                Populate(buffer);
+                buffer.Draw(ctx);
+            };
         }
 
-        private Vector2 Local(Transform source) => rectTransform.InverseTransformPoint(source.position);
+        private Vector2 Local(VisualElement source)
+        {
+            Vector2 center = source.worldBound.center-view.worldBound.center;
+            return new Vector2(center.x,-center.y);
+        }
 
-        public void Land(Transform card, bool trumpBreak)
+        public void Land(VisualElement card, bool trumpBreak)
         {
             if (trumpBreak)
             {
@@ -47,27 +55,28 @@ namespace Spades.Runtime
             else Launch(Cue.Landing, Local(card), 124, White, 0.24f);
         }
 
-        public void Bid(Transform badge, bool nil) =>
+        public void Bid(VisualElement badge, bool nil) =>
             Launch(Cue.Bid, Local(badge), 146, nil ? Gold : Mint, 0.40f);
 
-        public void Win(Transform card, bool ours) =>
+        public void Win(VisualElement card, bool ours) =>
             Launch(Cue.Win, Local(card), ours ? 192 : 142, ours ? Gold : Coral, 0.56f);
 
-        public void Capture(Transform badge, bool ours) =>
+        public void Capture(VisualElement badge, bool ours) =>
             Launch(Cue.Capture, Local(badge), 147, ours ? Mint : Coral, 0.38f);
 
         public void RevealMenu()
         {
             // Short sweep across the three bevels at the start of each menu cycle.
-            Launch(Cue.Glint, new Vector2(-188, 638), 34, Mint, 0.54f, 0.16f);
-            Launch(Cue.Glint, new Vector2(19, 702), 44, Gold, 0.64f, 0.28f);
-            Launch(Cue.Glint, new Vector2(207, 485), 29, White, 0.52f, 0.47f);
+            float crest = view.layout.height * .218f;
+            Launch(Cue.Glint, new Vector2(-141, crest+72), 34, Mint, 0.54f, 0.16f);
+            Launch(Cue.Glint, new Vector2(14, crest+120), 44, Gold, 0.64f, 0.28f);
+            Launch(Cue.Glint, new Vector2(155, crest-43), 29, White, 0.52f, 0.47f);
         }
 
         public void Celebrate()
         {
             Clear();
-            float x = Mathf.Min(393f, rectTransform.rect.width * 0.36f);
+            float x = Mathf.Min(393f, view.layout.width * 0.36f);
             Launch(Cue.Celebration, new Vector2(0, 260), 462, Gold, 1.15f);
             Launch(Cue.Confetti, new Vector2(-x, -240), 810, Mint, 1.85f, 0.08f);
             Launch(Cue.Confetti, new Vector2(x, -240), 810, Gold, 1.9f, 0.16f);
@@ -88,9 +97,9 @@ namespace Spades.Runtime
             b.Animation = DOTween.To(() => b.Progress, t =>
             {
                 b.Progress = t;
-                SetVerticesDirty();
+                view.MarkDirtyRepaint();
             }, 1f, duration).SetDelay(delay).SetEase(Ease.Linear).SetTarget(this)
-                .OnKill(() => { b.Animation = null; SetVerticesDirty(); });
+                .OnKill(() => { b.Animation = null; view.MarkDirtyRepaint(); });
         }
 
         public void Clear()
@@ -98,13 +107,7 @@ namespace Spades.Runtime
             foreach (var b in _bursts) b.Animation?.Kill();
         }
 
-        protected override void OnDisable()
-        {
-            Clear();
-            base.OnDisable();
-        }
-
-        protected override void OnPopulateMesh(VertexHelper mesh)
+        private void Populate(ArtMesh mesh)
         {
             mesh.Clear();
             foreach (var b in _bursts)
@@ -124,7 +127,7 @@ namespace Spades.Runtime
             }
         }
 
-        private static void Impact(VertexHelper mesh, Burst b)
+        private static void Impact(ArtMesh mesh, Burst b)
         {
             float t = b.Progress;
             float fade = (1 - t) * (1 - t);
@@ -166,7 +169,7 @@ namespace Spades.Runtime
             }
         }
 
-        private static void Streamers(VertexHelper mesh, Burst b)
+        private static void Streamers(ArtMesh mesh, Burst b)
         {
             float side = Mathf.Sign(b.Origin.x);
             for (int i = 0; i < 34; i++)
@@ -182,20 +185,36 @@ namespace Spades.Runtime
             }
         }
 
-        private static void Quad(VertexHelper mesh, Shape shape, Vector2 p, float angle,
+        private static void Quad(ArtMesh mesh, Shape shape, Vector2 p, float angle,
             float w, float h, Color32 tint, float alpha)
         {
             int n = mesh.currentVertCount;
             Vector2 d = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             Vector2 x = d * w, y = new Vector2(-d.y, d.x) * h;
             tint.a = (byte)(Mathf.Clamp01(alpha) * 255);
-            float u = (int)shape * 2;
-            mesh.AddVert(p - x - y, tint, new Vector2(u, 0));
-            mesh.AddVert(p - x + y, tint, new Vector2(u, 1));
-            mesh.AddVert(p + x + y, tint, new Vector2(u + 1, 1));
-            mesh.AddVert(p + x - y, tint, new Vector2(u + 1, 0));
-            mesh.AddTriangle(n, n + 1, n + 2);
-            mesh.AddTriangle(n, n + 2, n + 3);
+            if (shape == Shape.Glow || shape == Shape.Ring || shape == Shape.Star)
+            {
+                bool star = shape == Shape.Star;
+                int segments = star ? 10 : 32;
+                for (int i=0;i<=segments;i++)
+                {
+                    float t = i * Mathf.PI * 2 / segments;
+                    Vector2 edge = (x*Mathf.Cos(t)+y*Mathf.Sin(t))*(star && i%2==1 ? .42f : 1f);
+                    mesh.AddVert(p+edge,shape == Shape.Glow ? new Color32(tint.r,tint.g,tint.b,0) : tint,Vector2.zero);
+                    mesh.AddVert(p+edge*(shape == Shape.Ring ? .978f : 0),tint,Vector2.zero);
+                    if (i==0) continue;
+                    int k = n+2*i;
+                    mesh.AddTriangle(k-2,k-1,k);
+                    if (shape == Shape.Ring) mesh.AddTriangle(k,k-1,k+1);
+                }
+                return;
+            }
+            mesh.AddVert(p-x-y,tint,Vector2.zero);
+            mesh.AddVert(p-x+y,tint,Vector2.zero);
+            mesh.AddVert(p+x+y,tint,Vector2.zero);
+            mesh.AddVert(p+x-y,tint,Vector2.zero);
+            mesh.AddTriangle(n,n+1,n+2);
+            mesh.AddTriangle(n,n+2,n+3);
         }
     }
 }

@@ -23,6 +23,7 @@ namespace Spades.Runtime
         private readonly TableEffects _effects;
         private readonly Action<bool> _enter;
         private readonly Action _exit;
+        private readonly TableShop _shop;
         private readonly OnlineConnection _socket = new OnlineConnection();
         private OnlineSnapshot _state;
         private Coroutine _animation;
@@ -31,7 +32,7 @@ namespace Spades.Runtime
         public OnlineSession(MonoBehaviour host, SpadesGameEngine engine, OnlineLobby lobby,
             CardTablePresenter cards, TableHudPresenter hud, SeatBadgeView[] seats, BidPickerView picker,
             ScoreboardView scores, ResultView results, TurnCountdown timer, SpadesAudio audio,
-            TableEffects effects, Action<bool> enter, Action exit)
+            TableEffects effects, Action<bool> enter, Action exit, TableShop shop)
         {
             _host = host;
             _engine = engine;
@@ -47,6 +48,7 @@ namespace Spades.Runtime
             _effects = effects;
             _enter = enter;
             _exit = exit;
+            _shop = shop;
             _socket.Received += Receive;
             _socket.Status += Status;
         }
@@ -233,6 +235,7 @@ namespace Spades.Runtime
             if (won) _effects.Celebrate();
             _results.Show(won, s.TeamScores[0].Score, s.TeamScores[1].Score,
                 s.HandHistory[s.HandHistory.Count - 1],() => Send("again"), _exit, null);
+            _results.ShowReward(_shop.Award(_state.quick, s.WinningTeam, _state.match));
         }
 
         private void CancelAnimation()
