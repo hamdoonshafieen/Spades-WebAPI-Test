@@ -34,6 +34,8 @@ namespace Spades.Runtime
         private GameModeConfig _mode;
         private readonly PlaytestMetrics _metrics = new PlaytestMetrics();
         private bool _paused;
+        private bool _backgrounded;
+        private bool _confirmingLeave;
         private float _previousScale;
         [Header("Menu Controls")]
         [SerializeField] private InputField _nameInput;
@@ -56,6 +58,10 @@ namespace Spades.Runtime
         [SerializeField] private Button _tableMuteButton;
         [SerializeField] private Text _tableMuteLabel;
         [SerializeField] private Button _backToMenuButton;
+        [SerializeField] private GameObject _leaveDialog;
+        [SerializeField] private Text _leaveMessage;
+        [SerializeField] private Button _stayButton;
+        [SerializeField] private Button _leaveButton;
         [SerializeField] private Button[] _emoteButtons; // 4 preset emotes
 
         [Header("Table Anchors")]
@@ -117,7 +123,9 @@ namespace Spades.Runtime
             _menuMuteButton.onClick.AddListener(ToggleMute);
             _tableMuteButton.onClick.AddListener(ToggleMute);
             _scoreboardButton.onClick.AddListener(OpenLiveScoreboard);
-            _backToMenuButton.onClick.AddListener(ReturnToMenu);
+            _backToMenuButton.onClick.AddListener(() => SetLeaveDialog(true));
+            _stayButton.onClick.AddListener(() => SetLeaveDialog(false));
+            _leaveButton.onClick.AddListener(ReturnToMenu);
         }
 
         private void Start()
@@ -128,6 +136,31 @@ namespace Spades.Runtime
 
         private void OnApplicationPause(bool paused)
         {
+            _backgrounded = paused;
+            UpdatePause();
+        }
+
+        private void SetLeaveDialog(bool visible)
+        {
+            if (_confirmingLeave == visible) return;
+            _confirmingLeave = visible;
+            if (visible)
+            {
+                _audio.Play(SpadesSfx.UiTap);
+                _leaveMessage.text = _online == null
+                    ? "Return to the main menu?\nYour match progress will be lost."
+                    : "Return to the main menu?\nThe online match continues while you decide.";
+            }
+            _leaveDialog.SetActive(visible);
+            UpdatePause();
+            if (UnityEngine.EventSystems.EventSystem.current != null)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(
+                    visible ? _stayButton.gameObject : _backToMenuButton.gameObject);
+        }
+
+        private void UpdatePause()
+        {
+            bool paused = _backgrounded || (_confirmingLeave && _online == null);
             if (_paused == paused) return;
             _paused = paused;
             if (paused)
@@ -195,6 +228,7 @@ namespace Spades.Runtime
 
         private void ReturnToMenu()
         {
+            SetLeaveDialog(false);
             _online?.Dispose();
             _online = null;
             _lobby.Hide();

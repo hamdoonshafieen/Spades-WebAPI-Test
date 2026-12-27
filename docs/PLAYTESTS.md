@@ -5,8 +5,8 @@ Quick Spades aims to deliver a meaningful partnership decision and a result in u
 | Question | Measure | Interpretation |
 |---|---|---|
 | How quickly do players act? | Median time to first manual action, bid and card | Automatic moves are excluded from these timings. |
-| Do players reach a result? | Completed matches divided by starts | A menu exit records abandonment. Interrupted sessions remain separate. |
-| Does Quick fit a short session? | Median duration of completed games | The clock excludes app pauses. |
+| Do players reach a result? | Completed matches divided by starts | Confirming **Leave** during a match records abandonment. Opening **Menu** and choosing **Keep Playing** does not. Interrupted sessions remain separate. |
+| Does Quick fit a short session? | Median duration of completed games | The local clock excludes app pauses and time spent in the leave prompt. |
 | Do players choose another hand? | Immediate rematches divided by completions | Returning to the menu ends the immediate replay opportunity. |
 
 ## Decision criteria

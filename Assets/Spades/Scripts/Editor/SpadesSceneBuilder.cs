@@ -556,6 +556,7 @@ namespace Spades.Editor
             // Wire SpadesGameController
             var controller = servicesGo.GetComponent<SpadesGameController>();
             var cso = new SerializedObject(controller);
+            CreateLeaveDialog(safeArea, cso);
             cso.FindProperty("_effects").objectReferenceValue = effects;
             cso.FindProperty("_cardSprites").objectReferenceValue = library;
             cso.FindProperty("_cardPool").objectReferenceValue = pool;

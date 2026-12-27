@@ -35,7 +35,6 @@ namespace Spades.Runtime
             while (!stop.IsCancellationRequested)
             {
                 using var ws = new ClientWebSocket();
-                _socket = ws;
                 ws.Options.SetRequestHeader("X-Spades-Guest", _token);
                 string route = _room == null ? action + "&room=" + code : "resume&room=" + _room;
                 try
@@ -45,14 +44,23 @@ namespace Spades.Runtime
                         deadline.CancelAfter(10000);
                         await ws.ConnectAsync(new Uri(path + "&action=" + route), deadline.Token);
                     }
+                    if (stop.IsCancellationRequested) return;
+                    // Tick can run after the native socket opens but before ConnectAsync
+                    // resumes on Unity's main thread. Publish only after arming the timer.
                     _lastMessage = _ping = Time.realtimeSinceStartup;
+                    _socket = ws;
                     using var bytes = new MemoryStream();
                     while (!stop.IsCancellationRequested)
                     {
                         var packet = await ws.ReceiveAsync(buffer,stop);
                         if (packet.MessageType == WebSocketMessageType.Close)
                         {
-                            if (packet.CloseStatus != WebSocketCloseStatus.NormalClosure) break;
+                            if (packet.CloseStatus != WebSocketCloseStatus.NormalClosure)
+                            {
+                                if (!stop.IsCancellationRequested)
+                                    Debug.LogWarning($"Online socket closed ({packet.CloseStatus}).");
+                                break;
+                            }
                             if (!stop.IsCancellationRequested) Status?.Invoke("Room closed. Return to the menu.");
                             return;
                         }
@@ -62,13 +70,15 @@ namespace Spades.Runtime
                         if (!packet.EndOfMessage) continue;
                         string json = Encoding.UTF8.GetString(bytes.GetBuffer(),0,(int)bytes.Length);
                         bytes.SetLength(0);
-                        _lastMessage = Time.realtimeSinceStartup;
-                        if (json == "pong" || stop.IsCancellationRequested) continue;
+                        if (stop.IsCancellationRequested) return;
+                        if (Ready) _lastMessage = Time.realtimeSinceStartup;
+                        if (json == "pong") continue;
                         var state = JsonUtility.FromJson<OnlineSnapshot>(json);
                         if (state.type == "state")
                         {
                             _room = state.room;
                             failures = 0;
+                            _lastMessage = Time.realtimeSinceStartup;
                             Ready = true;
                         }
                         Received?.Invoke(state);
@@ -78,6 +88,9 @@ namespace Spades.Runtime
                     ex is OperationCanceledException || ex is ObjectDisposedException)
                 {
                     if (stop.IsCancellationRequested) return;
+                    string stage = _socket == null ? "handshake" : Ready ? "receive" : "first snapshot";
+                    Debug.LogWarning($"Online {stage} failed ({(_room == null ? action : "resume")}, " +
+                        $"attempt {failures + 1}): {ex.GetType().Name} / {ex.GetBaseException().GetType().Name}");
                 }
                 catch (Exception ex)
                 {
@@ -88,16 +101,16 @@ namespace Spades.Runtime
                     }
                     return;
                 }
-                finally { Ready = false; }
+                finally { Ready = false; _socket = null; }
                 if (stop.IsCancellationRequested) return;
-                if (_room == null || ++failures > 5)
+                if (++failures > (_room == null ? 3 : 5))
                 {
                     Status?.Invoke(action == "join" && _room == null
                         ? "Unable to join. Check the code and connection."
                         : "Connection unavailable. Return to the menu.");
                     return;
                 }
-                Status?.Invoke("Reconnecting…");
+                Status?.Invoke(_room == null ? "Retrying connection…" : "Reconnecting…");
                 try { await Task.Delay(1000 * failures,stop); }
                 catch (OperationCanceledException) { return; }
             }
@@ -107,7 +120,11 @@ namespace Spades.Runtime
         {
             if (_socket?.State != WebSocketState.Open) return;
             float now = Time.realtimeSinceStartup;
-            if (now - _lastMessage > 18) _socket.Abort();
+            if (now - _lastMessage > 18)
+            {
+                Debug.LogWarning(Ready ? "Online heartbeat timed out." : "Online first snapshot timed out.");
+                _socket.Abort();
+            }
             else if (now - _ping > 6)
             {
                 _ping = now;

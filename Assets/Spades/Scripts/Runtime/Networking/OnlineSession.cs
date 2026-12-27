@@ -178,7 +178,7 @@ namespace Spades.Runtime
                     return;
                 case "between":
                     _hud.Status = "Next hand starting soon";
-                    _scores.Show(state.TeamScores[0], state.TeamScores[1], state.HandHistory, false);
+                    _scores.Show(state.TeamScores[0], state.TeamScores[1], state.HandHistory, false, betweenHands: true);
                     return;
                 default:
                     RefreshTurn(next);

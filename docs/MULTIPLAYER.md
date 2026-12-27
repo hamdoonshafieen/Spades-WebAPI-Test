@@ -14,12 +14,22 @@ The same table supports public matchmaking and private rooms. Each guest sees th
 
 1. [OnlineSession](../Assets/Spades/Scripts/Runtime/Networking/OnlineSession.cs) sends the chosen move with the current state version.
 2. [GameRoom](../worker/src/gameRoom.js) identifies the seat from the WebSocket attachment. The [room logic](../worker/src/room.js) rejects stale commands and applies the [game rules](../worker/src/game.js).
-3. The room persists the state and its next deadline. Each socket receives public table information and only that guest’s hand. Opening the score overlay leaves the online clock running.
+3. The room persists the state and its next deadline. Each socket receives public table information and only that guest’s hand. The server clock keeps running while **Scores** or the **Menu** confirmation is open. Between Classic hands, the room schedules the next deal after 6.5 seconds. Closing the recap does not advance the deal.
 4. [OnlineSnapshot](../Assets/Spades/Scripts/Core/OnlineSnapshot.cs) rotates seats and teams into the local perspective. Unity renders the result with the same card pool and HUD used for solo play.
 
 ## Reconnection and results
 
-[OnlineConnection](../Assets/Spades/Scripts/Runtime/Networking/OnlineConnection.cs) uses heartbeats and up to five reconnect attempts. A session key identifies the returning guest. The invite code alone cannot reclaim an occupied seat. Bots cover disconnected players. If everyone disconnects during play, the room waits 60 seconds. Returning to the menu or restarting the app discards the guest key.
+[OnlineConnection](../Assets/Spades/Scripts/Runtime/Networking/OnlineConnection.cs) chooses the retry path based on whether the client has received a room snapshot.
+
+| Connection stage | Client behavior |
+|---|---|
+| Before the first snapshot | Allow 10 seconds per WebSocket handshake. After a transient failure, retry up to three times with delays of 1, 2 and 3 seconds. |
+| Open socket | Start the heartbeat timer before exposing the socket to the Unity update loop. Send a ping every 6 seconds. Abort after 18 seconds without a first snapshot or, once ready, without a message. Pongs alone cannot keep the initial wait alive. |
+| Interrupted session | Resume the same room with the guest key. Retry up to five times with delays of 1 through 5 seconds. A state snapshot resets the failure count. |
+
+For intermittent failures, check the Unity Console or Android logcat for the failed stage (handshake, first snapshot or receive), attempt number and exception type. Timeout warnings distinguish a missing first snapshot from a stalled heartbeat.
+
+A session key identifies the returning guest. The invite code alone cannot reclaim an occupied seat. Bots cover disconnected players. If everyone disconnects during play, the room waits 60 seconds. Choosing **Keep Playing** preserves the session. Confirming **Leave** or restarting the app discards the guest key.
 
 The room writes one result per human seat and match. Quick and Classic have separate online rankings. A failed write can be retried during the result window without counting a seat twice. Guest names identify leaderboard rows, so identical nicknames share a ranking.
 

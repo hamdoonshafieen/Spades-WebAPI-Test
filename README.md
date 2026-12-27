@@ -14,7 +14,11 @@ Open [Spades.unity](Assets/Spades/Scenes/Spades.unity) in Unity and press **Play
 
 1. Bid how many tricks you expect to win. Your partner sits opposite you.
 2. Tap a highlighted card. Follow the led suit when possible. Spades trump the other suits.
-3. Open **Scores** for scoring details and hand history. **Play Again** starts another local match or casts a rematch vote online.
+3. Tap **Scores** to review the scoring rules or browse completed hands. At the end of a match, **Play Again** starts another local match or casts a rematch vote online.
+
+Between Classic hands, the scoreboard shows both teams’ updated totals, bags and lead. Use the arrows to compare tricks, bids, contract points, Nil and bag penalties across hands. Tap **Next Hand** in solo play. Online, the next hand starts automatically.
+
+Tap **Menu** during play to choose **Keep Playing** or **Leave**. Solo play pauses while you decide. Online, the [server clock](docs/MULTIPLAYER.md) keeps running, even with the scoreboard or leave prompt open.
 
 For multiplayer, choose **Play Online**, select the mode and tap **Find Match**. A full table starts immediately. Bots fill open seats after 15 seconds. **Create Private Room** gives friends an eight-character invite code.
 

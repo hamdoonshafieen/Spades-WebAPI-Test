@@ -111,34 +111,111 @@ namespace Spades.Editor
             return comp;
         }
 
+        private void CreateLeaveDialog(RectTransform parent, SerializedObject controller)
+        {
+            var backdrop = CreateBackdrop("LeaveMatch", parent);
+            var panel = CreatePanel("Panel", backdrop, PanelElevated);
+            var center = new Vector2(.5f, .5f);
+            SetRect(panel, center, center, new Vector2(-420,-215), new Vector2(420,215));
+
+            var title = CreateText("Title", panel, "LEAVE MATCH?", 44, TextAnchor.MiddleCenter, FontStyle.Bold, GoldAccent);
+            SetRect(title.rectTransform, center, center, new Vector2(-330,94), new Vector2(330,178));
+            var message = CreateText("Message", panel, "", 30, TextAnchor.MiddleCenter, FontStyle.Normal, TextLight);
+            SetRect(message.rectTransform, center, center, new Vector2(-380,-24), new Vector2(380,86));
+
+            var leave = CreateButton("LeaveButton", panel, "LEAVE", ButtonSecondary, TextLight, 32);
+            SetRect((RectTransform)leave.transform, center, center, new Vector2(-366,-157), new Vector2(-16,-57));
+            var stay = CreateButton("StayButton", panel, "KEEP PLAYING", ButtonPrimary, TextDark, 32);
+            SetRect((RectTransform)stay.transform, center, center, new Vector2(16,-157), new Vector2(366,-57));
+
+            controller.FindProperty("_leaveDialog").objectReferenceValue = backdrop.gameObject;
+            controller.FindProperty("_leaveMessage").objectReferenceValue = message;
+            controller.FindProperty("_stayButton").objectReferenceValue = stay;
+            controller.FindProperty("_leaveButton").objectReferenceValue = leave;
+            backdrop.gameObject.SetActive(false);
+        }
+
         private ScoreboardView CreateScoreboard(RectTransform parent)
         {
             var backdrop = CreateBackdrop("Scoreboard", parent);
             var panel = CreatePanel("Panel", backdrop, PanelElevated);
-            SetRect(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-420f, -380f), new Vector2(420f, 380f));
-
-            var title = CreateText("Title", panel, "SCOREBOARD", 38, TextAnchor.MiddleCenter, FontStyle.Bold, GoldAccent);
-            SetRect(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(20f, -88f), new Vector2(-20f, -24f));
-
-            var summary = CreateText("Summary", panel, "", 30, TextAnchor.MiddleCenter, FontStyle.Bold, TextLight);
-            SetRect(summary.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(30f, -200f), new Vector2(-30f, -92f));
-
-            var history = CreateText("History", panel, "", 24, TextAnchor.UpperCenter, FontStyle.Normal, TextMuted);
-            SetRect(history.rectTransform, new Vector2(0.06f, 0.2f), new Vector2(0.94f, 0.72f), Vector2.zero, Vector2.zero);
-
-            var closeBtn = CreateButton("CloseButton", panel, "CLOSE", ButtonSecondary, TextLight, 26);
-            SetRect((RectTransform)closeBtn.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-180f, 38f), new Vector2(180f, 114f));
-
-            var nextBtn = CreateButton("NextHandButton", panel, "NEXT HAND", ButtonPrimary, TextDark, 28);
-            SetRect((RectTransform)nextBtn.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-210f, 38f), new Vector2(210f, 114f));
-
+            var center = new Vector2(.5f, .5f);
+            SetRect(panel, center, center, new Vector2(-464,-590), new Vector2(464,590));
             var comp = backdrop.gameObject.AddComponent<ScoreboardView>();
             var so = new SerializedObject(comp);
-            so.FindProperty("_panel").objectReferenceValue = panel;
-            so.FindProperty("_summaryText").objectReferenceValue = summary;
-            so.FindProperty("_historyText").objectReferenceValue = history;
-            so.FindProperty("_closeButton").objectReferenceValue = closeBtn;
-            so.FindProperty("_nextHandButton").objectReferenceValue = nextBtn;
+            void Bind(string key, Object value) => so.FindProperty(key).objectReferenceValue = value;
+            Bind("_panel", panel);
+
+            void Place(RectTransform rect, float x, float y, float w, float h)
+            {
+                var pos = new Vector2(x, -y);
+                var half = new Vector2(w,h) * .5f;
+                SetRect(rect, Vector2.up, Vector2.up, pos-half, pos+half);
+            }
+
+            Text Label(RectTransform root, string name, string value, int size, Color color,
+                float x, float y, float width, float height = 56)
+            {
+                var label = CreateText(name, root, value, size, TextAnchor.MiddleCenter, FontStyle.Bold, color);
+                Place(label.rectTransform, x,y,width,height);
+                return label;
+            }
+
+            Button ActionButton(RectTransform root, string name, string caption, float x, float y,
+                float width, bool primary = false)
+            {
+                var button = CreateButton(name, root, caption, primary ? ButtonPrimary : ButtonSecondary,
+                    primary ? TextDark : TextLight, 34);
+                Place((RectTransform)button.transform, x,y,width,96);
+                return button;
+            }
+
+            Bind("_title", Label(panel,"Title","MATCH SCORE",34,GoldAccent,464,64,700));
+            Bind("_lead", Label(panel,"Lead","",48,TextLight,464,135,840,76));
+            var details = CreateRect("Hand details", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Bind("_details", details);
+            Bind("_previous", ActionButton(details,"Previous","<",132,558,128));
+            Bind("_next", ActionButton(details,"Next",">",796,558,128));
+            Bind("_hand", Label(details,"Selected hand","",34,GoldAccent,464,558,480));
+            string[] rows = { "Tricks / bid", "Contract", "Nil", "Bag penalty", "Hand total" };
+            for (int i = 0; i < rows.Length; i++)
+            {
+                int y = 661 + i * 72;
+                var line = CreateImage("Rule", details, null, i == 4 ?
+                    new Color(1,.8f,.4f,.55f) : new Color(.6f,.83f,1,.15f));
+                line.raycastTarget = false;
+                Place(line.rectTransform,464,y-36,800,2);
+                Label(details,rows[i],rows[i],i == 4 ? 32 : 28,i == 4 ? GoldAccent : TextMuted,464,y,290);
+            }
+
+            void Team(string key, string name, int x, Color tint)
+            {
+                var card = CreatePanel(name, panel, tint);
+                card.gameObject.AddComponent<TableSkin>().Configure(TableSkin.Style.Tile);
+                Place(card,x,335,400,284);
+                Label(card,"Team",name,30,tint,200,42,380);
+                Bind(key+".total", Label(card,"Score","",84,TextLight,200,122,380,114));
+                Bind(key+".bags", Label(card,"Bags","",24,tint,200,205,380));
+                var pips = so.FindProperty(key+".pips");
+                pips.arraySize = 10;
+                for (int i = 0; i < 10; i++)
+                {
+                    var pip = CreateImage("Bag",card,null,tint);
+                    pip.raycastTarget = false;
+                    Place(pip.rectTransform,56+i*32,246,25,12);
+                    pips.GetArrayElementAtIndex(i).objectReferenceValue = pip;
+                }
+                string[] fields = { "tricks", "contract", "nil", "penalty", "net" };
+                for (int i = 0; i < fields.Length; i++)
+                    Bind(key+"."+fields[i], Label(details,name+" "+fields[i],"",i == 4 ? 44 : 32,
+                        i == 0 ? tint : TextLight,x,661+i*72,190,64));
+            }
+
+            Team("_us","US",250,new Color32(101,247,210,255));
+            Team("_them","THEM",678,new Color32(255,147,138,255));
+            Bind("_rules", Label(panel,"Rules","",32,TextMuted,464,748,810,450));
+            Bind("_closeButton", ActionButton(panel,"CloseButton","CLOSE",464,1070,480));
+            Bind("_nextHandButton", ActionButton(panel,"NextHandButton","NEXT HAND",464,1070,640,true));
             so.ApplyModifiedPropertiesWithoutUndo();
             backdrop.gameObject.SetActive(false);
             return comp;

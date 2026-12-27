@@ -12,7 +12,7 @@ The [mode assets](../Assets/Spades/Configs) define decision timers and the Class
 
 ## Runtime ownership
 
-SpadesGameController keeps the serialized references used by the saved scene and scene builder. It owns match boundaries and engine subscriptions. Five collaborators handle the main local flow.
+SpadesGameController keeps the serialized references used by the saved scene and scene builder. It owns match boundaries and engine subscriptions. The following components handle the main local flow.
 
 | Class | Responsibility |
 | --- | --- |
@@ -20,9 +20,12 @@ SpadesGameController keeps the serialized references used by the saved scene and
 | [TurnController](../Assets/Spades/Scripts/Runtime/TurnController.cs) | One active coroutine, player input, timeout moves, bot decisions and trick resolution |
 | [CardTablePresenter](../Assets/Spades/Scripts/Runtime/Cards/CardTablePresenter.cs) | Hand layout, legal card highlighting, pooled views and animation timing |
 | [TableHudPresenter](../Assets/Spades/Scripts/Runtime/UI/TableHudPresenter.cs) | Score tracks, seat highlights, bids, emotes and winner feedback |
+| [ScoreboardView](../Assets/Spades/Scripts/Runtime/UI/ScoreboardView.cs) | Animates team totals between hands and shows the selected hand’s scoring breakdown. Browsing history leaves match totals unchanged. |
 | [MatchResultPresenter](../Assets/Spades/Scripts/Runtime/UI/MatchResultPresenter.cs) | Result display, rematch callbacks and ranked submission eligibility |
 
-Returning to the menu stops the turn coroutine before releasing the cards. Trick resolution can synchronously open the results panel, so the turn controller clears its coroutine handle before calling the engine.
+[SpadesGameController](../Assets/Spades/Scripts/Runtime/SpadesGameController.cs) handles the top-bar **Menu** prompt. It pauses solo play while the prompt is open and tracks application pauses separately, so returning from the background cannot resume a paused hand prematurely. Online sessions keep processing snapshots while the prompt is open.
+
+Confirming **Leave** disposes any online session and stops the turn coroutine before releasing the cards. Trick resolution can synchronously open the results panel, so the turn controller clears its coroutine handle before calling the engine.
 
 ## Network sessions
 
