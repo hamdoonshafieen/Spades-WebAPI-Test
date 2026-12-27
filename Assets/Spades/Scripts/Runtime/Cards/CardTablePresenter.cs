@@ -96,7 +96,7 @@ namespace Spades.Runtime
             }
 
             _trickViews[seat] = cardView;
-            cardView.ThrowTo(CardLayout.GetTrickSlotOffset(seat), CardLayout.GetTrickSlotRotation(seat));
+            cardView.ThrowTo(CardLayout.GetTrickSlotOffset(seat), CardLayout.GetTrickSlotRotation(seat), _effects);
         }
 
         public void RestorePlay(PlayedCard play)
@@ -109,7 +109,9 @@ namespace Spades.Runtime
 
         public void Land(int seat,bool broke)
         {
-            if (!_scoreboard.IsOpen && _trickViews[seat] != null)
+            if (_trickViews[seat] == null) return;
+            _trickViews[seat].TouchDown(CardLayout.GetTrickSlotOffset(seat),CardLayout.GetTrickSlotRotation(seat));
+            if (!_scoreboard.IsOpen)
                 _effects.Land(_trickViews[seat].Root,broke);
         }
 

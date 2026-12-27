@@ -58,7 +58,7 @@ namespace Spades.Runtime
             var home = root.Find("Home");
             _tablePanel = root.Find("Table");
             _leaveDialog = root.Find("Leave");
-            _effects = new TableEffects(root.Find("effects"));
+            _effects = new TableEffects(root.Find("effects"),root.Find("flightTrail"),root.Find("cardLight"));
             new TableInlay(root.Find("felt"),felt:true);
             new TableInlay(home.Find("crest"),crest:true);
             var inlay = new TableInlay(_tablePanel.Find("inlay"));

@@ -8,7 +8,8 @@ namespace Spades.Runtime
         private readonly Stack<CardView> _free = new Stack<CardView>(18);
         public CardViewPool(VisualElement root)
         {
-            for(int i=0;i<18;i++) _free.Push(new CardView(root.Find("card"+i)));
+            var shadow = TableEffects.BuildShadow();
+            for(int i=0;i<18;i++) _free.Push(new CardView(root.Find("card"+i),shadow));
         }
 
         public CardView Acquire() => _free.Pop();

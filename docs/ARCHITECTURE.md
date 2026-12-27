@@ -27,6 +27,18 @@ SpadesGameController keeps the serialized references used by the saved scene and
 
 Confirming **Leave** disposes any online session and stops the turn coroutine before releasing the cards. Trick resolution can synchronously open the results panel, so the turn controller clears its coroutine handle before calling the engine.
 
+## Card motion and effects
+
+[CardView](../Assets/Spades/Scripts/Runtime/Cards/CardView.cs) controls the deal, throw, landing and collection. The card and its trail sample the same flight curve. [CardViewPool](../Assets/Spades/Scripts/Runtime/Cards/CardViewPool.cs) builds the shadow mesh once and shares it across all 18 slots. Each slot moves its own shadow as the card lifts.
+
+[TableEffects](../Assets/Spades/Scripts/Runtime/Effects/TableEffects.cs) draws on three non-interactive UI Toolkit layers. Keep their order when editing the templates.
+
+| Layer | What it draws |
+|---|---|
+| `flightTrail` in [Table.uxml](../Assets/Spades/UI/Table.uxml) | Throw trails and seat flashes behind the cards |
+| `cardLight` in the same template | Landing sparks, the violet flash when spades break and the winning card’s highlight above the cards but below dialogs |
+| `effects` in [Spades.uxml](../Assets/Spades/UI/Spades.uxml) | Menu glints and victory confetti above the screens |
+
 ## Chips and table ownership
 
 [TableWallet](../Assets/Spades/Scripts/Core/TableWallet.cs) defines prices, starting funds and [match rewards](../README.md#chips-and-table-skins). Each table’s index is its saved ID and its bit position in the ownership mask. Append new designs to the catalog and add corresponding tiles to [Shop.uxml](../Assets/Spades/UI/Shop.uxml). Reordering existing entries would change which designs players own.

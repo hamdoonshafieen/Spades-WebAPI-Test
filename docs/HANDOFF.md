@@ -43,6 +43,7 @@ Keep element names in sync with the [presenters](../Assets/Spades/Scripts/Runtim
 - On a tall phone and a 16:9 portrait screen, check that the player header and bottom actions clear the safe area. Open the portrait picker and switch between all three leaderboard tabs.
 - Preview a locked table, back out and verify that the balance and equipped table stay unchanged. On a test device, buy a table and restart the app to check persistence.
 - Play Quick through the results screen and compare the balance change with the [reward table](../README.md#chips-and-table-skins). In Classic, review a completed hand and continue to the next deal.
+- Watch a throw from each seat. Check that the trail stays behind the card, the rank stays readable and the winning stack travels to the correct seat. Open **Scores** during a throw to check that effects stay below the dialog.
 - Try **Keep Playing** and **Leave** in separate turns. Verify that the solo timer pauses during the prompt and the online clock keeps running.
 
 ## Scene generation

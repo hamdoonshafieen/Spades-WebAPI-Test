@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Spades.uss" />
+    <ui:VisualElement name="shadow" class="fill" picking-mode="Ignore" />
     <ui:Button name="card" class="card">
         <ui:VisualElement name="front" class="fill" picking-mode="Ignore">
             <ui:Label name="rank" text="A" />

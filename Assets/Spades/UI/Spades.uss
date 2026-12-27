@@ -141,6 +141,7 @@ Button.primary, .primary Label, Button.online, .online Label { color:#0a1830; }
 .emotes Button { width:190px; height:76px; font-size:23px; }
 .cards { position:absolute; top:610px; left:540px; width:0; height:0; }
 .slot { position:absolute; width:156px; height:220px; left:-78px; top:-110px; }
+.slot #shadow { overflow:visible; }
 .card { width:156px; height:220px; margin:0; border-radius:14px; }
 .card #rank { position:absolute; top:3px; left:4px; font-size:38px; width:50px; }
 .suit { position:absolute; }

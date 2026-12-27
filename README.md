@@ -51,10 +51,11 @@ Open [Spades.uxml](Assets/Spades/UI/Spades.uxml) in UI Builder to see the docume
 
 - **Game design.** Across 1,000 paired deals, the [Quick bidding policy](docs/EXPERIMENTS.md) reduced missed bot contracts from 58.4% to 36.6%. The comparison holds the deals and card-play logic constant.
 - **Unity.** A [plain C# engine](Assets/Spades/Scripts/Core/SpadesGameEngine.cs) handles local rules. Local and online sessions share [pooled card views](Assets/Spades/Scripts/Runtime/Cards/CardTablePresenter.cs), the HUD and [mobile rendering settings](docs/PERFORMANCE.md).
+- **Card motion.** Cards lift, follow a curved path and settle onto the felt. A moving highlight marks the winning card before the trick stacks and slides toward the winner. Preview the [table effects](docs/ARCHITECTURE.md#card-motion-and-effects) in Play Mode.
 - **Multiplayer.** The [room server](worker/src/gameRoom.js) validates moves, schedules turns and sends each guest a private view. The [backend](worker/README.md) keeps server-scored rankings separate from self-reported local scores.
 - **Iteration.** [Optional metrics](docs/PLAYTESTS.md) capture time to first action, completion and immediate replay. [CI](.github/workflows/checks.yml) exercises the rules, SQLite queries, WebSocket sessions and source packaging.
 
-Local gameplay was tested in the Unity Editor, on an Android phone and on an Android tablet.
+Earlier builds were tested on an Android phone and tablet. The current card effects have been checked in Unity Play Mode. Android verification is pending.
 
 ## Demo data
 

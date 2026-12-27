@@ -53,6 +53,7 @@
             </ui:VisualElement>
             <ui:Label name="timer" class="mint" text="20s" />
             <ui:Label name="status" text="Your turn" />
+            <ui:VisualElement name="flightTrail" class="fill" picking-mode="Ignore" />
             <ui:VisualElement name="cards" class="cards">
                 <ui:Instance name="card0" class="slot hidden" template="Card" />
                 <ui:Instance name="card1" class="slot hidden" template="Card" />
@@ -73,6 +74,7 @@
                 <ui:Instance name="card16" class="slot hidden" template="Card" />
                 <ui:Instance name="card17" class="slot hidden" template="Card" />
             </ui:VisualElement>
+            <ui:VisualElement name="cardLight" class="fill" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement class="row emotes">
             <ui:Button name="emote0">
