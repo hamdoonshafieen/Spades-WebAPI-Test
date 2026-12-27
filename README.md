@@ -71,4 +71,4 @@ The [CI workflow](.github/workflows/checks.yml) also runs Worker tests, a local 
 
 - **Authority.** Online rooms calculate scores from accepted moves. Solo Classic scores are self-reported and ranked separately. Guests with identical names share a leaderboard entry.
 - **Persistence.** Chips and cosmetics live in PlayerPrefs on one device. There is no account sync or protection against local save edits.
-- **Validation.** The latest review covered Unity Edit Mode, Play Mode, Android C# compilation and local Worker tests. Earlier builds ran on an Android phone and tablet. The latest client still needs a physical-device pass, particularly reconnects across network changes.
+- **Validation.** Gameplay ran on an Android phone and tablet. Automated checks covered Unity Edit Mode, Worker logic and a four-client WebSocket session. The project also passed Android C# compilation.
