@@ -74,6 +74,7 @@ tmpinst-dir.stamp
 /*_BackUpThisFolder_ButDontShipItWithYourGame/
 /*_BurstDebugInformation_DoNotShip/
 *.apk
+!/downloads/Spades.apk
 *.aab
 *.obb
 *.unitypackage

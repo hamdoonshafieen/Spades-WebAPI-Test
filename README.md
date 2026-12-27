@@ -2,6 +2,9 @@
 
 A four-player partnership game for Android with solo bots, public matchmaking and private rooms. **Classic** plays to 250 points. **Quick** keeps the same partnerships and trump rules but gives each player seven cards and one hand to win.
 
+**[Download Spades for Android · APK · 61 MiB](https://github.com/hamdoonshafieen/Spades-WebAPI-Test/raw/refs/heads/main/downloads/Spades.apk)**<br>
+Android 8.0+ · ARM64 and ARMv7 · Debug-signed demo v1.0 · [SHA-256](https://github.com/hamdoonshafieen/Spades-WebAPI-Test/blob/main/downloads/Spades.apk.sha256)
+
 **[▶ Android gameplay · 54 seconds · MP4](docs/media/spades-android.mp4)** · [Try a hand](#try-a-hand) · [Engineering walkthrough](#engineering-walkthrough)
 
 <p align="center">
@@ -30,6 +33,10 @@ I built the Unity 6 client (C#, UI Toolkit, DOTween) and a Cloudflare backend (W
 [Design case study](docs/CASE_STUDY.md) · [Architecture](docs/ARCHITECTURE.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Build and tests](docs/HANDOFF.md) · [Backend](worker/README.md)
 
 ## Try a hand
+
+**On Android**, open the downloaded APK and follow the installation prompts. Choose **Play Solo → Quick** for a seven-trick game. Standard solo Classic games submit your nickname, portrait ID and match summary to the demo service.
+
+**In the Unity Editor**
 
 1. Open the repository root in **Unity 6000.7.0f1** and load [Spades.unity](Assets/Spades/Scenes/Spades.unity). Use a portrait Game view.
 2. For offline play, clear **Base Url** on **SpadesServices → SpadesApiClient** before pressing **Play**. The saved scene points to a demo service. Completed standard solo Classic games submit a nickname, portrait ID and match summary by default. Optional playtest recording is off.
