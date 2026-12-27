@@ -18,7 +18,7 @@
             <ui:VisualElement class="row final">
                 <ui:Label name="hand" class="gold" text="FINAL HAND   /   1" />
                 <ui:VisualElement class="row money">
-                    <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                    <ui:VisualElement class="chip" picking-mode="Ignore" />
                     <ui:Label name="reward" class="gold" text="+50" />
                 </ui:VisualElement>
             </ui:VisualElement>

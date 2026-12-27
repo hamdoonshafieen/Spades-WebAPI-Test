@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0522a979a194f2fbba613714ead8e34, type: 3}
+  m_Name: Deck6
+  m_EditorClassIdentifier: Spades.Runtime::Spades.Runtime.CardSkinDefinition
+  Id: 6
+  Price: 1100
+  Title: Frostbound
+  Rarity: 3
+  Finish: 6
+  Front: {fileID: 6099316799760126537, guid: 93508ea444bacd3e4b44c52c0e8814df, type: 3}
+  Back: {fileID: -8002846748515433907, guid: 93508ea444bacd3e4b44c52c0e8814df, type: 3}
+  Symbols:
+  - {fileID: 1148729880291523274, guid: e10667580dbe0c1eb9b7c477c0d01eab, type: 3}
+  - {fileID: -3933357010067403151, guid: e10667580dbe0c1eb9b7c477c0d01eab, type: 3}
+  - {fileID: -1050784394210459710, guid: e10667580dbe0c1eb9b7c477c0d01eab, type: 3}
+  - {fileID: -4909617422576910083, guid: e10667580dbe0c1eb9b7c477c0d01eab, type: 3}
+  Red: {r: 0.7490, g: 0.0627, b: 0.1725, a: 1}
+  Black: {r: 0.0667, g: 0.0745, b: 0.1647, a: 1}
+  Accent: {r: 0.7333, g: 0.9882, b: 1.0000, a: 1}

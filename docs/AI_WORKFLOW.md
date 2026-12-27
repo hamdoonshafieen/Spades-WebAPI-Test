@@ -1,24 +1,25 @@
 # AI-assisted development
 
-I used AI coding agents for implementation, debugging, test design and visual iteration. I kept design decisions tied to examples I could reproduce, from a single illegal bid to a full match replay.
+I used AI coding agents for implementation, debugging, test design, documentation and visual iteration. I also used image generation for the [illustrated decks](../Assets/Spades/Art/Decks) and [chip stack](../Assets/Spades/Art/UI/chip_stack.png). The project includes generated code and artwork. The examples below show how I checked the results and where the checks stop.
 
-## A rule change across several layers
+## From a failed deal to a rule
 
-Quick Spades changed the deck, bidding, timer and end condition. The implementation touched the plain C# engine, mode assets, saved scene and scene generator. A seeded simulation exposed a team bidding more tricks than the deck allowed.
+Quick gives each player seven cards and requires a positive bid. An early simulation exposed an impossible contract. If the first partner bids seven, the other partner must bid at least one, leaving a team committed to eight tricks.
 
-I turned that failure into two cases in [QuickTests.cs](../Assets/Spades/Tests/EditMode/QuickTests.cs). The opening bidder must leave room for a partner. Once the first bid is known, the partner can bid only the remaining capacity. Replaying the same 1,000 deals then isolated the effect of the [new bidding estimate](EXPERIMENTS.md).
+The [shared bid limit](../Assets/Spades/Scripts/Core/GameTypes.cs) reserves a trick for an uncommitted partner. [QuickTests](../Assets/Spades/Tests/EditMode/QuickTests.cs) checks both ends of that rule. The first player cannot bid seven. After a bid of six, their partner can bid one but cannot bid two.
 
-## Reviewing generated changes
+## Checks on generated changes
 
-| Risk | Engineering decision | Evidence |
+| Failure mode | Decision | Evidence |
 |---|---|---|
-| A new deal could replace a live hand | Restrict redeals to valid hand boundaries | [Engine regression tests](../Assets/Spades/Tests/EditMode) |
-| A lost response could duplicate a score | Reuse the match ID and let a unique database key decide the first write | [SQLite API cases](../worker/test/api.test.js) |
-| A reconnect could expose the wrong hand | Bind a seat to its connection and send a private snapshot | [Four-client WebSocket scenario](../worker/integration/sockets.js) |
-| Generated scene changes could lose UI document references | Validate serialized references when building the scene | [Scene builder](../Assets/Spades/Scripts/Editor/SpadesSceneBuilder.cs) |
+| A second tap charges twice | Consume the pending action once and recheck ownership before deducting chips. | [Wallet tests](../Assets/Spades/Tests/EditMode/CosmeticsWalletTests.cs) |
+| A retry duplicates a score | Reuse the match ID and enforce uniqueness in SQLite. | [HTTP and database tests](../worker/test/api.test.js) |
+| A client resumes the wrong seat | Bind moves to a socket and associate the returning guest with the original seat. | [Four-client WebSocket test](../worker/integration/sockets.js) |
+| A UI edit breaks scene wiring | Validate the catalog, screen names, card slots and serialized references. | [Scene validation](../Assets/Spades/Scripts/Editor/SpadesSceneBuilder.cs) |
+| A reported result drifts from the code | Rerun the seeded comparison and identify the runtime alongside the measured result. | [Experiment and reproduction steps](EXPERIMENTS.md) |
 
-## Game feel
+## Visual review
 
-I reviewed the timing of the deal, the distinction between a normal capture and a trump win, and whether card sounds matched the action. Early impacts sounded metallic or drum-like. The revised cues distinguish dealing, playing and collecting cards. Local interaction checks covered the Unity Editor, an Android phone and an Android tablet.
+A detailed suit symbol works at the center of a card, but a thirteen-card fan exposes little of each face. The [card view](../Assets/Spades/Scripts/Runtime/Cards/CardView.cs) uses solid corner silhouettes and reserves contrast behind the rank on patterned cards. Play Mode checks included light and dark decks, portrait selection and purchase confirmation. The [device checklist](HANDOFF.md#ui-checks-before-an-android-build) covers the next Android pass.
 
 [Back to the project](../README.md)

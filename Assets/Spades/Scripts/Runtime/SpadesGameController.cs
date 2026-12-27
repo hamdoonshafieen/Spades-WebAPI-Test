@@ -40,7 +40,9 @@ namespace Spades.Runtime
         private CardTablePresenter _cards;
         private MatchResultPresenter _results;
         private TurnController _turns;
-        private TableShop _shop;
+        private CosmeticsWallet _wallet;
+        private CollectionShop _shop;
+        private TableInlay _inlay;
         private OnlineLobby _lobby;
         private OnlineSession _online;
         private TurnCountdown _countdown;
@@ -61,15 +63,16 @@ namespace Spades.Runtime
             _effects = new TableEffects(root.Find("effects"),root.Find("flightTrail"),root.Find("cardLight"));
             new TableInlay(root.Find("felt"),felt:true);
             new TableInlay(home.Find("crest"),crest:true);
-            var inlay = new TableInlay(_tablePanel.Find("inlay"));
+            _inlay = new TableInlay(_tablePanel.Find("inlay"));
             _bidPicker = new BidPickerView(root.Find("Bid"));
             _scoreboard = new ScoreboardView(root.Find("Scores"));
             _resultView = new ResultView(root.Find("Results"));
             var leaderboard = new LeaderboardView(root.Find("Rankings"),_apiClient);
             _profiles = new ProfilePicker(home,root.Find("Profiles"),_audio,_effects);
-            _countdown = new TurnCountdown(_tablePanel.Text("timer"),inlay);
+            _countdown = new TurnCountdown(_tablePanel.Text("timer"),_inlay);
             _lobby = new OnlineLobby(home,root.Find("Lobby"),leaderboard);
-            _shop = new TableShop(home,root.Find("Shop"),inlay,_audio);
+            _wallet = WalletStore.Load(_cardSprites.Catalog);
+            _shop = new CollectionShop(home, root.Find("Shop"), _wallet, _audio, _cardSprites.Catalog, _effects);
             _lobby.Connect += ConnectOnline;
             _lobby.Cancel += ReturnToMenu;
             _lobby.Start += () => _online?.Send("start");
@@ -204,6 +207,7 @@ namespace Spades.Runtime
             _cards.ClearAllCards();
             _scoreboard.Hide();
             _results.Hide();
+            _shop.RefreshMenu();
             _menu.Show();
             foreach(var seat in _seatBadges) seat.Reset();
             _tablePanel.Visible(false);
@@ -229,18 +233,27 @@ namespace Spades.Runtime
                 return;
             }
             _online = new OnlineSession(this,_engine,_lobby,_cards,_hud,_seatBadges,_bidPicker,
-                _scoreboard,_resultView,_countdown,_audio,_effects,EnterOnline,ReturnToMenu,_shop);
+                _scoreboard,_resultView,_countdown,_audio,_effects,EnterOnline,ReturnToMenu,_wallet.AwardOnline);
             _online.Connect(_apiClient.BaseUrl,_menu.PlayerName,_profiles.Selected,quick,action,code);
+        }
+
+        // Freeze the same local appearance for both solo play and network snapshots.
+        private void ShowTable(GameModeConfig mode)
+        {
+            _mode = mode;
+            _inlay.SetSkin(_wallet.EquippedTable);
+            _cards.UseDeck(_cardSprites.Catalog.Decks[_wallet.EquippedDeck]);
+            _effects.Clear();
+            _menu.Hide();
+            _results.Hide();
+            _scoreboard.Hide();
+            _tablePanel.Visible(true);
         }
 
         private void EnterOnline(bool quick)
         {
-            _mode = quick ? _quick : _classic;
             _turns.Stop();
-            _effects.Clear();
-            _menu.Hide();
-            _results.Hide();
-            _tablePanel.Visible(true);
+            ShowTable(quick ? _quick : _classic);
             var config = MatchConfig.Default(0);
             config.Quick = quick;
             _engine.StartNewMatch(config);
@@ -248,16 +261,11 @@ namespace Spades.Runtime
 
         private void StartMatch(GameModeConfig mode)
         {
-            _mode = mode;
             _metrics.Start(mode.Quick);
             _audio.StopAll();
             _audio.Play(SpadesSfx.UiTap);
-            _effects.Clear();
             _turns.BeginMatch(mode.TurnSeconds);
-            _menu.Hide();
-            _results.Hide();
-            _tablePanel.Visible(true);
-            _scoreboard.Hide();
+            ShowTable(mode);
 
             for (int i = 0; i < SpadesConstants.PlayerCount; i++)
                 _seatBadges[i].SetName(SeatHelper.GetDefaultSeatName(i));
@@ -313,7 +321,7 @@ namespace Spades.Runtime
         {
             _metrics.Finish(true);
             _results.Show(winningTeam, _mode, _menu.PlayerName, _profiles.Selected);
-            _resultView.ShowReward(_shop.Award(_mode.Quick, winningTeam));
+            _resultView.ShowReward(_wallet.AwardSolo(_mode.Quick, winningTeam));
         }
     }
 }

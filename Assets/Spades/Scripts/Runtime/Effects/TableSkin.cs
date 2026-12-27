@@ -28,7 +28,7 @@ namespace Spades.Runtime
 
     internal sealed class TableSkin
     {
-        public enum Style { Button, Primary, Sheet, Input, Hud, Seat, Play, Quick, Trophy, Turn, Tile, Medal, Wallet, Online, ClassicSolo, QuickSolo, Rankings, Speaker, Collection, Chips }
+        public enum Style { Button, Primary, Sheet, Input, Hud, Seat, Play, Quick, Trophy, Turn, Tile, Medal, Wallet, Online, ClassicSolo, QuickSolo, Rankings, Speaker, Collection }
         private Style _style;
         private int _seat;
         private readonly VisualElement graphic;
@@ -70,11 +70,6 @@ namespace Spades.Runtime
             Vector2 p = r.center;
             Vector2 h = r.size * 0.5f;
             if (h.x < 8 || h.y < 8) return;
-            if (_style == Style.Chips)
-            {
-                ChipStack(mesh,p,Mathf.Min(h.x,h.y));
-                return;
-            }
             if (_style == Style.Tile)
             {
 
@@ -184,62 +179,8 @@ namespace Spades.Runtime
             }
         }
 
-        // Three casino chips drawn in the same UI batch as the button bevels.
-        private static void ChipStack(ArtMesh m, Vector2 p, float radius)
-        {
-            const int segments = 48;
-            var ivory = new Color32(255,246,208,255);
-            var red = new Color32(221,42,62,255);
-            var amber = new Color32(255,174,31,255);
-            var shadow = new Color32(105,21,38,255);
-            var thickness = Vector2.up*(radius*.31f);
-            var top = p + thickness*1.5f;
-            var axis = new Vector2(radius,radius*.53f);
-            for (int i=0;i<segments;i++)
-            {
-                float angle = Mathf.PI*2/segments;
-                var a = Vector2.Scale(axis,new Vector2(Mathf.Cos(i*angle), Mathf.Sin(i*angle)));
-                var b = Vector2.Scale(axis,new Vector2(Mathf.Cos((i+1)*angle), Mathf.Sin((i+1)*angle)));
-                bool stripe = (i+1)%6 < 2;
-                if (i>=segments/2)
-                {
-                    for (int j=0;j<3;j++)
-                    {
-                        var c = top-thickness*j;
-                        var side = j==1 ? amber : red;
-                        if ((i+1+j*2)%6 < 2) side = ivory;
-                        int n = m.currentVertCount;
-                        m.AddVert(c+a,side,UV);
-                        m.AddVert(c+b,side,UV);
-                        m.AddVert(c+a-thickness,shadow,UV);
-                        m.AddVert(c+b-thickness,shadow,UV);
-                        m.AddTriangle(n,n+1,n+2);
-                        m.AddTriangle(n+2,n+1,n+3);
-                    }
-                }
-                int start = m.currentVertCount;
-                var rim = stripe ? ivory : red;
-                m.AddVert(top+a,rim,UV);
-                m.AddVert(top+b,rim,UV);
-                m.AddVert(top+a*.69f,rim,UV);
-                m.AddVert(top+b*.69f,rim,UV);
-                m.AddTriangle(start,start+2,start+1);
-                m.AddTriangle(start+1,start+2,start+3);
-                m.AddVert(top+a*.7f,Gold,UV);
-                m.AddVert(top+b*.7f,Gold,UV);
-                m.AddVert(top,ivory,UV);
-                m.AddTriangle(start+4,start+6,start+5);
-            }
-            Diamond(m,top,radius*.31f,Ink);
-        }
-
         private void HomeIcon(ArtMesh m, Vector2 p)
         {
-            if (_style == Style.Wallet)
-            {
-                ChipStack(m,p+Vector2.left*86,47);
-                return;
-            }
             if (_style == Style.Online)
             {
                 var tip = p + Vector2.right*405;

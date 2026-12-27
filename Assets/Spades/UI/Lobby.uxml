@@ -33,16 +33,32 @@
             <ui:VisualElement name="waiting" class="options hidden">
                 <ui:VisualElement class="row">
                     <ui:VisualElement name="seat0" class="waiting-seat paint-Tile">
-                        <ui:Label name="state" text="OPEN" />
+                        <ui:VisualElement class="seat-frame" picking-mode="Ignore">
+                            <ui:Label name="vacancy" text="+" />
+                            <ui:VisualElement name="avatar" class="avatar hidden" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label name="state" text="OPEN" enable-rich-text="false" />
                     </ui:VisualElement>
                     <ui:VisualElement name="seat1" class="waiting-seat paint-Tile">
-                        <ui:Label name="state" text="OPEN" />
+                        <ui:VisualElement class="seat-frame" picking-mode="Ignore">
+                            <ui:Label name="vacancy" text="+" />
+                            <ui:VisualElement name="avatar" class="avatar hidden" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label name="state" text="OPEN" enable-rich-text="false" />
                     </ui:VisualElement>
                     <ui:VisualElement name="seat2" class="waiting-seat paint-Tile">
-                        <ui:Label name="state" text="OPEN" />
+                        <ui:VisualElement class="seat-frame" picking-mode="Ignore">
+                            <ui:Label name="vacancy" text="+" />
+                            <ui:VisualElement name="avatar" class="avatar hidden" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label name="state" text="OPEN" enable-rich-text="false" />
                     </ui:VisualElement>
                     <ui:VisualElement name="seat3" class="waiting-seat paint-Tile">
-                        <ui:Label name="state" text="OPEN" />
+                        <ui:VisualElement class="seat-frame" picking-mode="Ignore">
+                            <ui:Label name="vacancy" text="+" />
+                            <ui:VisualElement name="avatar" class="avatar hidden" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label name="state" text="OPEN" enable-rich-text="false" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Button name="start" class="primary">

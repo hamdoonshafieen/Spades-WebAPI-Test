@@ -1,18 +1,27 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="CardCollection" src="CardCollection.uxml" />
+    <ui:Template name="CardPreview" src="CardPreview.uxml" />
+    <ui:Template name="PurchaseConfirm" src="PurchaseConfirm.uxml" />
+    <ui:Template name="UnlockCelebration" src="UnlockCelebration.uxml" />
     <Style src="Spades.uss" />
     <ui:VisualElement class="modal">
         <ui:VisualElement name="sheet" class="sheet paint-Sheet shop">
-            <ui:Label name="title" class="title" text="TABLE COLLECTION" />
+            <ui:Label name="title" class="title" text="COLLECTION" />
             <ui:VisualElement class="row money">
-                <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                <ui:VisualElement class="chip" picking-mode="Ignore" />
                 <ui:Label name="balance" class="gold" text="300" />
             </ui:VisualElement>
-            <ui:VisualElement class="row wrap shelves">
+            <ui:VisualElement class="row">
+                <ui:Button name="tableTab" class="primary"><ui:Label name="caption" text="TABLES" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="deckTab" class=""><ui:Label name="caption" text="CARD DECKS" picking-mode="Ignore" /></ui:Button>
+            </ui:VisualElement>
+            <ui:Label name="progress" class="sub mint" />
+            <ui:VisualElement name="tablesGrid" class="row wrap shelves">
                 <ui:Button name="skin0" class="skin paint-Tile">
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Classic" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
@@ -20,7 +29,7 @@
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Jade Lotus" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
@@ -28,7 +37,7 @@
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Ruby Club" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
@@ -36,7 +45,7 @@
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Blue Tide" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
@@ -44,7 +53,7 @@
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Amethyst" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
@@ -52,7 +61,7 @@
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Copper Sun" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
@@ -60,7 +69,7 @@
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Polar Star" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
@@ -68,7 +77,7 @@
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Rose Garden" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
@@ -76,21 +85,25 @@
                     <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
                     <ui:Label text="Black Gold" />
                     <ui:VisualElement class="row money">
-                        <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                        <ui:VisualElement class="chip" picking-mode="Ignore" />
                         <ui:Label name="price" class="gold" text="300" />
                     </ui:VisualElement>
                 </ui:Button>
             </ui:VisualElement>
+            <ui:Instance name="decksGrid" template="CardCollection" class="hidden" />
             <ui:Label name="hint" class="sub" text="" />
             <ui:VisualElement class="row actions">
                 <ui:Button name="back" class="narrow">
                     <ui:Label name="caption" text="BACK" picking-mode="Ignore" />
                 </ui:Button>
                 <ui:Button name="buy" class="primary wide">
-                    <ui:VisualElement class="chip paint-Chips" picking-mode="Ignore" />
+                    <ui:VisualElement class="chip" picking-mode="Ignore" />
                     <ui:Label name="caption" text="BUY &amp; EQUIP" />
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:Instance name="deckPreview" template="CardPreview" class="layer hidden" />
+    <ui:Instance name="purchase" template="PurchaseConfirm" class="layer hidden" />
+    <ui:Instance name="celebrate" template="UnlockCelebration" class="layer hidden" />
 </ui:UXML>

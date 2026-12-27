@@ -21,6 +21,7 @@ namespace Spades.Runtime
         private readonly SpadesGameEngine _engine;
         private readonly CardViewPool _cardPool;
         private readonly CardSpriteLibrary _cardSprites;
+        private CardSkinDefinition _deck;
         private readonly VisualElement _table;
         private static readonly Vector2[] Origins =
         {
@@ -47,6 +48,12 @@ namespace Spades.Runtime
             _audio = audio;
         }
 
+        public void UseDeck(CardSkinDefinition deck)
+        {
+            _deck = deck;
+            _effects.Deck = deck;
+        }
+
         public Suit FirstLegalSuit => _legalCards[0].Suit;
 
         public void Deal(int handNumber, Action<CardView> onClick)
@@ -60,7 +67,7 @@ namespace Spades.Runtime
             for (int i = 0; i < hand.Count; i++)
             {
                 CardView cv = _cardPool.Acquire();
-                cv.Setup(hand[i], _cardSprites, onClick);
+                cv.Setup(hand[i], _cardSprites, _deck, onClick);
                 _handViews.Add(cv);
             }
 
@@ -91,7 +98,7 @@ namespace Spades.Runtime
             else
             {
                 cardView = _cardPool.Acquire();
-                cardView.Setup(card, _cardSprites, null);
+                cardView.Setup(card, _cardSprites, _deck, null);
                 cardView.Pose(Origins[seat],0,.65f);
             }
 
@@ -102,7 +109,7 @@ namespace Spades.Runtime
         public void RestorePlay(PlayedCard play)
         {
             var view = _cardPool.Acquire();
-            view.Setup(play.Card,_cardSprites,null);
+            view.Setup(play.Card,_cardSprites,_deck,null);
             view.Pose(CardLayout.GetTrickSlotOffset(play.Seat),CardLayout.GetTrickSlotRotation(play.Seat),.88f);
             _trickViews[play.Seat] = view;
         }
@@ -200,7 +207,7 @@ namespace Spades.Runtime
                 CardView card = _handViews[i];
                 pos += HandOffset;
                 if (dealing)
-                    card.Deal(pos, rot, i * DealInterval, _cardSprites, _audio, i);
+                    card.Deal(pos, rot, i * DealInterval, _audio, i);
                 else
                     card.AnimateTo(pos, rot, 1f, 0.21f, Ease.OutCubic);
             }

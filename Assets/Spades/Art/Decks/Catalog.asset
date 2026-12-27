@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23bd6bcb34b44270bd62ecad5a05fee4, type: 3}
+  m_Name: Catalog
+  m_EditorClassIdentifier: Spades.Runtime::Spades.Runtime.CardSkinCatalog
+  UnlockSound: {fileID: 8300000, guid: 7b04ff9be23b413583a8f072d4671164, type: 3}
+  Decks:
+  - {fileID: 11400000, guid: d1801f9ecf1d4ad2ad0742fc377fc558, type: 2}
+  - {fileID: 11400000, guid: 94c05d9a3bfc421b84089d3e334a029e, type: 2}
+  - {fileID: 11400000, guid: 20eb390fae154918a230db40c421b643, type: 2}
+  - {fileID: 11400000, guid: bf3f2d29186043578dce8bafc5d3e8ba, type: 2}
+  - {fileID: 11400000, guid: 067c5334697f4b02bd5e8490ad81200b, type: 2}
+  - {fileID: 11400000, guid: e17f16e4ed1649ea97957e58bbc57a85, type: 2}
+  - {fileID: 11400000, guid: 36d31529308d4a6b80b2b58b4756e47a, type: 2}
+  - {fileID: 11400000, guid: 7ae16abf00a14c2d9be5e3472ff55dc0, type: 2}
+  - {fileID: 11400000, guid: 3280691f12064527a220813cb9767672, type: 2}

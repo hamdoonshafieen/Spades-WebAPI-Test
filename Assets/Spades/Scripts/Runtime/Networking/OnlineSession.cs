@@ -23,7 +23,7 @@ namespace Spades.Runtime
         private readonly TableEffects _effects;
         private readonly Action<bool> _enter;
         private readonly Action _exit;
-        private readonly TableShop _shop;
+        private readonly Func<bool, int, string, int> _awardOnline;
         private readonly OnlineConnection _socket = new OnlineConnection();
         private OnlineSnapshot _state;
         private Coroutine _animation;
@@ -32,7 +32,7 @@ namespace Spades.Runtime
         public OnlineSession(MonoBehaviour host, SpadesGameEngine engine, OnlineLobby lobby,
             CardTablePresenter cards, TableHudPresenter hud, SeatBadgeView[] seats, BidPickerView picker,
             ScoreboardView scores, ResultView results, TurnCountdown timer, SpadesAudio audio,
-            TableEffects effects, Action<bool> enter, Action exit, TableShop shop)
+            TableEffects effects, Action<bool> enter, Action exit, Func<bool, int, string, int> awardOnline)
         {
             _host = host;
             _engine = engine;
@@ -48,7 +48,7 @@ namespace Spades.Runtime
             _effects = effects;
             _enter = enter;
             _exit = exit;
-            _shop = shop;
+            _awardOnline = awardOnline;
             _socket.Received += Receive;
             _socket.Status += Status;
         }
@@ -91,32 +91,35 @@ namespace Spades.Runtime
                     _seats[_state.Local(next.seat)].ShowEmote((EmoteType)next.value);
                 return;
             }
-            var old = _state;
+            var previous = _state;
+            var change = next.ChangeFrom(previous, _resync);
+            if (change == SnapshotChange.Stale) return;
             _state = next;
-            if (next.phase == "lobby")
+            if (change == SnapshotChange.Lobby)
             {
                 _lobby.Waiting(next);
                 return;
             }
 
-            bool newMatch = old == null || old.match != next.match;
-            if (newMatch)
+            _resync = false;
+            if (change == SnapshotChange.NewMatch)
             {
                 _lobby.Hide();
                 _enter(next.quick);
             }
 
-            // A skipped version can contain several plays. Restore the whole table
-            // instead of animating a move from an incomplete sequence.
-            bool rebuild = newMatch || _resync || old.handNumber != next.handNumber ||
-                           next.version > old.version + 1;
-            _resync = false;
             RefreshSeats(next);
             next.Project(_engine.State);
-            if (rebuild || next.version != old.version)
-                UpdateTable(old, next, rebuild);
-
-            RefreshPhase(next, rebuild || old.phase != next.phase);
+            bool restore = change == SnapshotChange.NewMatch || change == SnapshotChange.RestoreTable;
+            if (change != SnapshotChange.Refresh)
+            {
+                CancelAnimation();
+                _picker.Hide();
+                _scores.Hide();
+                if (restore) RestoreTable(next);
+                else AnimateMove(previous, next);
+            }
+            RefreshPhase(next, restore || previous.phase != next.phase);
         }
 
         private void RefreshSeats(OnlineSnapshot next)
@@ -131,21 +134,18 @@ namespace Spades.Runtime
             }
         }
 
-        private void UpdateTable(OnlineSnapshot old, OnlineSnapshot next, bool rebuild)
+        private void RestoreTable(OnlineSnapshot next)
         {
-            CancelAnimation();
-            _picker.Hide();
-            _scores.Hide();
             var state = _engine.State;
-            if (rebuild)
-            {
-                _cards.Deal(next.handNumber, Click);
-                foreach (var card in state.CurrentTrick) _cards.RestorePlay(card);
-                if (next.phase == "collect")
-                    _animation = _host.StartCoroutine(_cards.CollectTrickRoutine(state.CurrentTurnSeat));
-                return;
-            }
+            _cards.Deal(next.handNumber, Click);
+            foreach (var card in state.CurrentTrick) _cards.RestorePlay(card);
+            if (next.phase == "collect")
+                _animation = _host.StartCoroutine(_cards.CollectTrickRoutine(state.CurrentTurnSeat));
+        }
 
+        private void AnimateMove(OnlineSnapshot old, OnlineSnapshot next)
+        {
+            var state = _engine.State;
             switch (old.phase)
             {
                 case "bid":
@@ -235,7 +235,7 @@ namespace Spades.Runtime
             if (won) _effects.Celebrate();
             _results.Show(won, s.TeamScores[0].Score, s.TeamScores[1].Score,
                 s.HandHistory[s.HandHistory.Count - 1],() => Send("again"), _exit, null);
-            _results.ShowReward(_shop.Award(_state.quick, s.WinningTeam, _state.match));
+            _results.ShowReward(_awardOnline(_state.quick, s.WinningTeam, _state.match));
         }
 
         private void CancelAnimation()

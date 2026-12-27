@@ -63,6 +63,11 @@ namespace Spades.Runtime
             OnMuteChanged?.Invoke(muted);
         }
 
+        public void PlayUnlock(AudioClip clip)
+        {
+            if (!IsMuted) _source.PlayOneShot(clip);
+        }
+
         public void StopAll() => _source.Stop();
 
         public void ToggleMute() => SetMuted(!IsMuted);

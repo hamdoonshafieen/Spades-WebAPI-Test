@@ -12,6 +12,8 @@ namespace Spades.Runtime
         private readonly Label _title, _detail;
         private readonly Button _fast, _classic, _start;
         private readonly Label[] _seats = new Label[4];
+        private readonly VisualElement[] _portraits = new VisualElement[4];
+        private readonly Label[] _vacancies = new Label[4];
         private readonly TextField _code;
         private bool _quick = true;
         private float _deadline;
@@ -46,7 +48,13 @@ namespace Spades.Runtime
                 _code.SetValueWithoutNotify(value);
                 join.SetEnabled(value.Length==8);
             });
-            for(int i=0;i<4;i++) _seats[i] = view.Find("seat"+i).Text("state");
+            for (int i=0;i<_seats.Length;i++)
+            {
+                var tile = view.Find("seat"+i);
+                _seats[i] = tile.Text("state");
+                _portraits[i] = tile.Find("avatar");
+                _vacancies[i] = tile.Text("vacancy");
+            }
         }
 
         private void Mode(bool quick)
@@ -93,14 +101,28 @@ namespace Spades.Runtime
             _title.text = state.invite ? "ROOM   " + state.room : "FINDING PLAYERS";
             _start.Visible(state.invite && state.host == state.seat);
             int count = 0;
-            foreach (var player in state.players) if(player.online) count++;
-            for(int i=0;i<4;i++)
+            for (int i=0;i<_seats.Length;i++)
             {
-                var seat = _seats[i];
-                seat.parent.Paint().Tint(i<count ? Mint : Mist);
-                seat.text = i<count ? "IN" : "OPEN";
-                seat.style.color = (UnityEngine.Color)(i<count ? Mint : Mist);
-                Reveal(seat,i*.06f);
+                var player = i < state.players.Length ? state.players[i] : null;
+                bool connected = player != null && player.online && !player.bot;
+                bool local = connected && i == state.seat;
+                var label = _seats[i];
+                var tile = label.parent;
+                var portrait = _portraits[i];
+                var tint = local ? Gold : connected ? Mint : Mist;
+                tile.Paint().Tint(tint);
+                tile.EnableInClassList("connected",connected);
+                tile.EnableInClassList("local",local);
+                label.text = local ? "YOU" : connected ? player.name : "OPEN";
+                label.style.color = (Color)tint;
+                _vacancies[i].Visible(!connected);
+                bool joined = connected && !portrait.Shown();
+                portrait.Visible(connected);
+                if (!connected) continue;
+
+                count++;
+                portrait.Portrait(player.avatar);
+                if (joined) Reveal(portrait);
             }
             _waiting = (state.quick ? "QUICK" : "CLASSIC") + $"   /   {count} of 4 players\nBots fill empty seats in ";
             _deadline = Time.unscaledTime + state.remaining / 1000f;

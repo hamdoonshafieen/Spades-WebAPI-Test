@@ -7,6 +7,7 @@ namespace Spades.Runtime
     // Authored layers separate badge and flight effects, card highlights and celebrations.
     internal sealed class TableEffects
     {
+        public CardSkinDefinition Deck { get; set; }
         private enum Cue { Landing, Trump, Win, Capture, Celebration, Confetti, Bid, Glint }
         private static readonly Color32 Gold = new Color32(255, 210, 81, 255);
         private static readonly Color32 Mint = new Color32(68, 255, 210, 255);
@@ -55,7 +56,7 @@ namespace Spades.Runtime
         public void Land(VisualElement card, bool trumpBreak)
         {
             Launch(trumpBreak ? Cue.Trump : Cue.Landing, Local(card), trumpBreak ? 186 : 74,
-                trumpBreak ? Violet : Gold, trumpBreak ? .68f : .34f, angle: Rotation(card));
+                trumpBreak ? Violet : (Color32)Deck.Accent, trumpBreak ? .68f : .34f, angle: Rotation(card));
         }
 
         private static float Rotation(VisualElement card) => -card.style.rotate.value.angle.value*Mathf.Deg2Rad;
@@ -155,7 +156,7 @@ namespace Spades.Runtime
             for (int strand=-1;strand<=1;strand++)
             {
                 bool center = strand==0;
-                var color = center ? Mint : strand<0 ? Gold : White;
+                var color = center ? (Deck.Id==0 ? Mint : (Color32)Deck.Accent) : strand<0 ? Gold : White;
                 for (int i=0;i<=12;i++)
                 {
                     float f = i/12f;
@@ -221,18 +222,42 @@ namespace Spades.Runtime
                     case Cue.Bid:
                     case Cue.Capture: Badge(mesh,b); break;
                     case Cue.Celebration: Shower(mesh,b); break;
-                    default: CardLight(mesh,b); break;
+                    default: CardLight(mesh,b,Deck); break;
                 }
             }
         }
 
-        private static void CardLight(ArtMesh mesh,Burst b)
+        // Use the same effect in the preview without changing the equipped deck.
+        public static void PreviewLight(VisualElement target,CardSkinDefinition deck,bool unlock)
+        {
+            var burst = new Burst { Kind=Cue.Landing, Tint=deck.Accent, Radius=unlock ? 175 : 110 };
+            var mesh = new ArtMesh();
+            void DrawPreview(MeshGenerationContext ctx)
+            {
+                mesh.Clear();
+                CardLight(mesh,burst,deck,1.56f);
+                mesh.Draw(ctx);
+            }
+            DOTween.Kill(target);
+            target.generateVisualContent += DrawPreview;
+            DOVirtual.Float(0,1,unlock ? .85f : .43f,t=>
+            {
+                burst.Progress = t;
+                target.MarkDirtyRepaint();
+            }).SetTarget(target).SetEase(Ease.Linear).OnKill(()=>
+            {
+                target.generateVisualContent -= DrawPreview;
+                target.MarkDirtyRepaint();
+            });
+        }
+
+        private static void CardLight(ArtMesh mesh,Burst b,CardSkinDefinition deck,float previewScale=0)
         {
             float t = b.Progress;
             bool win = b.Kind==Cue.Win, trump = b.Kind==Cue.Trump;
             float fade = win ? Mathf.Clamp01((1-t)*4) : (1-t)*(1-t);
             float size = win ? .88f+.18f*Mathf.SmoothStep(0,1,t*4) : .88f;
-            var half = new Vector2(76,108)*size;
+            var half = new Vector2(76,108)*(previewScale>0 ? previewScale : size);
             float angle = b.Angle*(win ? Mathf.Clamp01(1-t*4) : 1);
             float reach = win ? 38 : trump ? 64 : 27;
             Band(mesh,b.Origin,half,13,angle,-2,reach,Fade(b.Tint,.78f*fade),Fade(b.Tint,0));
@@ -248,7 +273,15 @@ namespace Spades.Runtime
                 Flare(mesh,b.Origin+offset,39,b.Tint,fade,phase);
                 Flare(mesh,b.Origin-offset,29,b.Tint,fade,phase);
             }
+            var finish = trump ? DeckFinish.Classic : deck.Finish;
             int count = trump ? 24 : win ? 16 : 10;
+            if (finish==DeckFinish.Foil)
+            {
+                float phase = t*Mathf.PI*2;
+                var edge = new Vector2(half.x,Mathf.Lerp(-half.y,half.y,t));
+                Flare(mesh,b.Origin+Turn(edge,axis),32,Gold,Mathf.Sin(phase*.5f),phase);
+                count += 6;
+            }
             for (int i=0;i<count;i++)
             {
                 float life = Mathf.Clamp01(t*1.26f-i%5*.065f);
@@ -261,7 +294,18 @@ namespace Spades.Runtime
                 if (win) p.y += 72*life*life;
                 if (trump) p.y -= 85*life*life;
                 var color = i%3==0 ? White : trump && i%2==0 ? Mint : b.Tint;
-                if (i%3==1) Flare(mesh,p,win || trump ? 22 : 12,color,pulse,life*.8f);
+                if (finish!=DeckFinish.Classic && i%3!=0) color = deck.Accent;
+                if (finish==DeckFinish.Petals && i%2==0)
+                {
+                    p += new Vector2(24*Mathf.Sin(life*6+i),-106*life*life);
+                    Ray(mesh,p,Direction(i+life*4)*14*pulse,8*pulse,color,pulse);
+                    continue;
+                }
+                if (finish==DeckFinish.Embers) p.y += 86*life*life;
+                if (finish==DeckFinish.Waves) p.x += 18*Mathf.Sin(life*6+i);
+                if (finish==DeckFinish.Ice && i%2==1)
+                    Ray(mesh,p,dir*24*pulse,6*pulse,color,pulse);
+                else if (i%3==1 || finish==DeckFinish.Stars) Flare(mesh,p,win || trump ? 22 : 12,color,pulse,life*.8f);
                 else Ray(mesh,p,Turn(dir,axis)*(win ? 9 : 17)*pulse,2.8f*pulse,color,pulse);
             }
         }

@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="CardSkinTile" src="CardSkinTile.uxml" />
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="row wrap shelves">
+        <ui:Instance template="CardSkinTile" name="deck0" />
+        <ui:Instance template="CardSkinTile" name="deck1" />
+        <ui:Instance template="CardSkinTile" name="deck2" />
+        <ui:Instance template="CardSkinTile" name="deck3" />
+        <ui:Instance template="CardSkinTile" name="deck4" />
+        <ui:Instance template="CardSkinTile" name="deck5" />
+        <ui:Instance template="CardSkinTile" name="deck6" />
+        <ui:Instance template="CardSkinTile" name="deck7" />
+        <ui:Instance template="CardSkinTile" name="deck8" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,14 +1,25 @@
-# From a tap to a score
+# How a play reaches the table
 
-1. The controller reads a GameModeConfig asset once per match. MatchConfig selects Classic or Quick in plain C#. The deck uses the original shuffle and filters out low ranks in Quick, preserving sprite IDs. Replay requires the mode configuration alongside recorded seeds and moves.
-2. Bots receive a reused PlayerView with their own hand and public information. Human taps, bots and timeouts pass through the same legality checks. A player must follow suit and may lead spades only after spades break or when holding only spades.
-3. On the fourth card the engine waits in TrickComplete. CardTablePresenter gathers the trick and returns views to the pool. TurnController then resolves it. The winner leads. At the hand boundary the engine scores the two teams.
-4. A made contract earns ten times the bid plus one per extra trick. Missing costs ten times the bid. Classic Nil earns 100 for no tricks or loses 100 otherwise. Nil tricks do not help the partner. Ten bags cost 100. Quick ends after one hand. WinningTeam uses −1 for continuing play and −2 for a draw.
-5. The result panel opens before networking. MatchSubmissionService retries the same match ID and ignores stale callbacks. Only standard solo Classic uses this submission path. The room records online results. PlaytestMetrics sends separate optional snapshots. Neither service gates the next turn.
+The Unity client has two sources of game state. In solo play the [C# engine](../Assets/Spades/Scripts/Core/SpadesGameEngine.cs) owns the match. In online play a [server room](../worker/src/room.js) owns it, and Unity projects incoming snapshots onto the same table. Both paths reuse the card pool and HUD.
+
+| Decision | Solo | Online |
+|---|---|---|
+| Who accepts a move? | [SpadesRules](../Assets/Spades/Scripts/Core/SpadesRules.cs) and the local engine | The room checks the socket’s seat, version and deadline before applying the [JavaScript rules](../worker/src/game.js). |
+| Who advances the clock? | [TurnController](../Assets/Spades/Scripts/Runtime/TurnController.cs) ticks the countdown. | The server schedules a deadline. Unity displays the time remaining. |
+| What does a bot know? | A [PlayerView](../Assets/Spades/Scripts/Core/SpadesGameState.cs) contains its own hand and public information. | The server runs bots and sends each connected client only its own hand and the public table. |
+| Who submits scores? | Standard Classic can submit a client-reported score. | The room writes a result for each human seat. |
+
+## A solo trick
+
+1. The selected [mode](../Assets/Spades/Configs) sets the turn timer and match rules. Quick keeps ranks eight through ace and the same card identifiers as Classic. Reproducing a game requires its mode, seeds and moves.
+2. The engine checks a play whether it came from a tap, a bot or a timeout. A player must follow suit if able. Leading spades requires that spades have broken or that the player holds only spades.
+3. After the fourth card, the engine waits in `TrickComplete`. The presenter gathers the cards and returns them to the pool. The turn controller then resolves the trick. This pause lets the UI show the winning card before the next lead.
+4. At the hand boundary the engine scores both teams. A made contract earns ten times the bid plus one per extra trick. A miss costs ten times the bid. Classic also scores Nil and applies a 100-point penalty for ten bags. See the [scoring tests](../Assets/Spades/Tests/EditMode/SpadesScoringTests.cs).
+5. The client shows the result before requesting a leaderboard update. [MatchSubmissionService](../Assets/Spades/Scripts/Runtime/Networking/MatchSubmissionService.cs) reuses the same match ID for retries and ignores responses belonging to an earlier game.
 
 ## Configuration
 
-The [mode assets](../Assets/Spades/Configs) define decision timers and the Classic target. Custom targets are unranked. The scene’s UIDocument references [Spades.uxml](../Assets/Spades/UI/Spades.uxml) and [PanelSettings.asset](../Assets/Spades/UI/PanelSettings.asset). Screen templates declare controls, including the reusable [card slots](../Assets/Spades/UI/Card.uxml). Presenters bind names once during startup and update visibility, content and animation as the game changes. The [EditMode suite](../Assets/Spades/Tests/EditMode) exercises rule changes independently of that scene.
+The [mode assets](../Assets/Spades/Configs) define decision timers and the Classic target. Custom targets are unranked. The scene’s UIDocument references [Spades.uxml](../Assets/Spades/UI/Spades.uxml) and [PanelSettings.asset](../Assets/Spades/UI/PanelSettings.asset). Screen templates declare controls, including the reusable [card slots](../Assets/Spades/UI/Card.uxml). Presenters bind controls by name and update visibility, content and animation as the game changes. The [EditMode suite](../Assets/Spades/Tests/EditMode) exercises rule changes independently of that scene.
 
 ## Runtime ownership
 
@@ -16,7 +27,7 @@ SpadesGameController keeps the serialized references used by the saved scene and
 
 | Class | Responsibility |
 | --- | --- |
-| [MainMenuPresenter](../Assets/Spades/Scripts/Runtime/UI/MainMenuPresenter.cs) | Name validation, profile setup, mode selection and crest animation |
+| [MainMenuPresenter](../Assets/Spades/Scripts/Runtime/UI/MainMenuPresenter.cs) | Name validation, mode selection and crest animation |
 | [TurnController](../Assets/Spades/Scripts/Runtime/TurnController.cs) | One active coroutine, player input, timeout moves, bot decisions and trick resolution |
 | [CardTablePresenter](../Assets/Spades/Scripts/Runtime/Cards/CardTablePresenter.cs) | Hand layout, legal card highlighting, pooled views and animation timing |
 | [TableHudPresenter](../Assets/Spades/Scripts/Runtime/UI/TableHudPresenter.cs) | Score tracks, seat highlights, bids, emotes and winner feedback |
@@ -39,17 +50,24 @@ Confirming **Leave** disposes any online session and stops the turn coroutine be
 | `cardLight` in the same template | Landing sparks, the violet flash when spades break and the winning card’s highlight above the cards but below dialogs |
 | `effects` in [Spades.uxml](../Assets/Spades/UI/Spades.uxml) | Menu glints and victory confetti above the screens |
 
-## Chips and table ownership
+## Collection and ownership
 
-[TableWallet](../Assets/Spades/Scripts/Core/TableWallet.cs) defines prices, starting funds and [match rewards](../README.md#chips-and-table-skins). Each table’s index is its saved ID and its bit position in the ownership mask. Append new designs to the catalog and add corresponding tiles to [Shop.uxml](../Assets/Spades/UI/Shop.uxml). Reordering existing entries would change which designs players own.
+[CosmeticsWallet](../Assets/Spades/Scripts/Core/CosmeticsWallet.cs) owns one balance and independent selections for tables and decks. Each catalog ID is a bit position in its ownership mask. Keep those IDs stable when adding designs.
 
-[TableShop](../Assets/Spades/Scripts/Runtime/UI/TableShop.cs) saves the wallet as JSON in PlayerPrefs under `Spades.TableWallet.v1`. Previewing a tile leaves the wallet unchanged. Buying a table deducts its price and equips it in one operation. Equipping an owned table costs nothing.
+1. [WalletStore](../Assets/Spades/Scripts/Runtime/WalletStore.cs) loads the catalog prices and the saved state from `Spades.CosmeticsWallet.v2`. On the first upgrade it imports `Spades.TableWallet.v1`, preserving the balance, tables and last rewarded match. It validates the result before writing the new key and leaves the old key intact.
+2. [CollectionShop](../Assets/Spades/Scripts/Runtime/UI/CollectionShop.cs) and [DeckPreview](../Assets/Spades/Scripts/Runtime/UI/DeckPreview.cs) use the same quote for the item's price, button state and projected balance. [PurchaseDialog](../Assets/Spades/Scripts/Runtime/UI/PurchaseDialog.cs) clears its pending action before invoking it. The wallet checks affordability and ownership again at confirmation.
+3. The wallet passes a copy of the proposed state to its save callback. If the callback throws, the in-memory balance, ownership and reward history remain unchanged. Tests can simulate that failure without accessing PlayerPrefs.
+4. [SpadesGameController.ShowTable](../Assets/Spades/Scripts/Runtime/SpadesGameController.cs) applies the selected table and deck at match start. Both solo and online matches follow this path.
 
-Solo and online results use the same reward calculation. The wallet remembers the most recently rewarded online match ID so repeated results for that match cannot pay twice. The Worker does not store balances or purchases. [Wallet tests](../Assets/Spades/Tests/EditMode/TableWalletTests.cs) cover purchases and payouts.
+The [deck catalog](../Assets/Spades/Art/Decks/Catalog.asset) references nine definitions and the unlock sound. Each definition supplies a permanent ID, price, rarity, front, back, four center symbols, ink colors and effect settings. The smaller suit in the corner uses a solid silhouette to stay readable in the fan. [DeckPreview](../Assets/Spades/Scripts/Runtime/UI/DeckPreview.cs) previews a separate selection. Only confirming a purchase or equipping an owned deck changes gameplay.
+
+Solo and online results use the same reward calculation. The wallet remembers the most recently rewarded online match ID so repeated results for that match cannot pay twice. The Worker does not store balances or purchases. This device-local wallet is suitable for cosmetic rewards. It cannot enforce ownership across devices or prevent local save edits. [Wallet tests](../Assets/Spades/Tests/EditMode/CosmeticsWalletTests.cs) cover purchases and payouts.
 
 ## Network sessions
 
-Local play uses TurnController. [Online play](MULTIPLAYER.md) uses OnlineSession and a server-owned game clock. Both share the scene presenters. The client projects authoritative snapshots into the existing display state without running local bots, submitting local scores or resolving online tricks. The original C# HostAuthoritativeRoom remains a separate rules prototype.
+[OnlineSession](../Assets/Spades/Scripts/Runtime/Networking/OnlineSession.cs) uses [snapshot transitions](MULTIPLAYER.md#reconnection-and-results) to decide whether to animate one move or restore a hand. The earlier [C# host model](../Assets/Spades/Scripts/Core/HostAuthoritativeRoom.cs) remains a separate rules prototype.
+
+The tradeoff is maintaining rules in two languages. A scoring change needs coverage in both the [C# tests](../Assets/Spades/Tests/EditMode) and [Worker tests](../worker/test/online.test.js). Running the suites separately does not guarantee identical results for every possible hand.
 
 ## Leaderboards
 

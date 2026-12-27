@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="fill" picking-mode="Position">
+        <ui:VisualElement class="chip coin" name="coin0" picking-mode="Ignore" />
+        <ui:VisualElement class="chip coin" name="coin1" picking-mode="Ignore" />
+        <ui:VisualElement class="chip coin" name="coin2" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

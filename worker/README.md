@@ -23,7 +23,7 @@ A Cloudflare Worker serves the Unity client over HTTPS and WebSockets. Two SQLit
 
 Local Classic submissions include the player name, scores, hand count, outcome, seed, match ID and optional portrait ID. The [validator](src/validation.js) checks the payload. An initial insert returns HTTP 201. An identical retry returns 200 with the original ID. Conflicting scores for that ID return 409.
 
-The online room calculates scores from accepted moves and writes them directly to a separate table. Each ranking groups guests by display name. Portrait IDs 1–36 point into Unity’s shared atlas. For older entries with ID 0, Unity derives a consistent portrait from the name. A retried result cannot overwrite a newer portrait.
+The online room calculates scores from accepted moves and writes them directly to a separate table. Each ranking groups guests by display name. The [WebSocket handshake](src/online.js) accepts portrait indices 0–35. [Score storage](src/matches.js) adds one for leaderboard IDs 1–36. For older entries with ID 0, Unity derives a consistent portrait from the name. A retried result cannot overwrite a newer portrait.
 
 ## Run locally
 
@@ -40,7 +40,18 @@ Set **SpadesServices → SpadesApiClient → Base Url** to the origin printed by
 
 ## Automated checks
 
+From `worker/` with Node 24 installed, these checks run locally without a Cloudflare account.
+
+```sh
+npm ci
+npm test
+npm run test:sockets
+```
+
+
 `npm test` runs the [API and SQLite cases](test/api.test.js) and [room simulations](test/online.test.js). `npm run test:sockets` runs the [WebSocket scenario](integration/sockets.js) in workerd with in-memory Durable Objects and a substitute result sink.
+
+The socket test checks that four seven-card hands contain 28 distinct cards, an out-of-turn bid is ignored, and a reconnect returns the original hand. It also exercises a rematch and private-room bot fill. The substitute result sink means a passing socket test does not verify a deployed D1 database.
 
 ## Independent deployment
 

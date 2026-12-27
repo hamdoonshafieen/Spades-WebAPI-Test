@@ -12,11 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cef9e758c994c1a5b8b83debcc0fca83, type: 3}
   m_Name: CardSpriteLibrary
   m_EditorClassIdentifier: Spades.Runtime::Spades.Runtime.CardSpriteLibrary
-  CardFront: {fileID: 21300000, guid: 0d6efe7ba000e77e8bca25383a576c13, type: 3}
-  CardBack: {fileID: 21300000, guid: 0f5a9f8261189cc15a0dbca3e5f1cd25, type: 3}
   ClubsIcon: {fileID: 21300000, guid: 489a10dbcff7c44a6b3dc01987f21aee, type: 3}
   DiamondsIcon: {fileID: 21300000, guid: 1a6fc5e5901d82999b43a4e672c07798, type: 3}
   HeartsIcon: {fileID: 21300000, guid: 65a072032c5385fecad3e80dea509a1e, type: 3}
   SpadesIcon: {fileID: 21300000, guid: 776d4d9eaa81c07cabe3ec668b3c3efc, type: 3}
-  RedSuitColor: {r: 0.79, g: 0.14, b: 0.17, a: 1}
-  BlackSuitColor: {r: 0.11, g: 0.13, b: 0.17, a: 1}
+  Catalog: {fileID: 11400000, guid: fad18c489d454765a72a5124949c0b92, type: 2}

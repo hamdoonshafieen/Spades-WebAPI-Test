@@ -1,0 +1,35 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="PreviewCard" src="PreviewCard.uxml" />
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet">
+            <ui:Label name="rarity" class="sub" text="LEGENDARY" />
+            <ui:Label name="deckName" class="title" text="Sovereign" />
+            <ui:VisualElement class="row money"><ui:VisualElement class="chip" picking-mode="Ignore" /><ui:Label name="balance" class="gold" text="300" /></ui:VisualElement>
+            <ui:VisualElement name="stage" class="stage">
+                <ui:VisualElement name="feltPreview" picking-mode="Ignore" />
+                <ui:Instance name="display0" template="PreviewCard" class="displayCard" />
+                <ui:Instance name="display4" template="PreviewCard" class="displayCard" />
+                <ui:Instance name="display1" template="PreviewCard" class="displayCard" />
+                <ui:Instance name="display3" template="PreviewCard" class="displayCard" />
+                <ui:Instance name="display2" template="PreviewCard" class="displayCard" />
+                <ui:VisualElement name="previewLight" class="previewLight" picking-mode="Ignore" />
+                <ui:VisualElement name="shine" class="shine hidden" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="instruction" class="muted sub" text="Tap to flip   •   Swipe to inspect" />
+            <ui:VisualElement class="row actions">
+                <ui:Button name="previousDeck" class="arrow"><ui:Label name="caption" text="‹" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="playDemo" class=""><ui:Label name="caption" text="PLAY A CARD" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="nextDeck" class="arrow"><ui:Label name="caption" text="›" picking-mode="Ignore" /></ui:Button>
+            </ui:VisualElement>
+            <ui:Label name="after" class="gold sub" />
+            <ui:VisualElement class="row actions">
+                <ui:Button name="closePreview" class="narrow"><ui:Label name="caption" text="BACK" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="equipDeck" class="primary wide row">
+                    <ui:VisualElement class="chip" picking-mode="Ignore" />
+                    <ui:Label name="caption" text="BUY &amp; EQUIP" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

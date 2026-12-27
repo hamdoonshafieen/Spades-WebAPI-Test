@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement class="modal">
+        <ui:VisualElement name="sheet" class="sheet paint-Sheet">
+            <ui:Label name="purchaseTitle" class="title" text="Unlock deck?" />
+            <ui:VisualElement class="row money"><ui:VisualElement class="chip" picking-mode="Ignore" /><ui:Label name="cost" class="gold" text="300" /></ui:VisualElement>
+            <ui:Label name="remaining" class="muted" />
+            <ui:VisualElement class="row actions">
+                <ui:Button name="cancel" class=""><ui:Label name="caption" text="CANCEL" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="confirm" class="primary"><ui:Label name="caption" text="BUY &amp; EQUIP" picking-mode="Ignore" /></ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -14,6 +14,7 @@ namespace Spades.Runtime
         private readonly Button _button;
         private readonly VisualElement _shadow, _front, _dim, _corner, _symbol;
         private readonly Label _rank;
+        private CardSkinDefinition _skin;
         private Action<CardView> _click;
         private bool _interactive;
         private Vector2 _position;
@@ -33,16 +34,16 @@ namespace Spades.Runtime
             _symbol = slot.Find("symbol");
         }
 
-        public void Setup(Card card,CardSpriteLibrary library,Action<CardView> click)
+        public void Setup(Card card,CardSpriteLibrary library,CardSkinDefinition skin,Action<CardView> click)
         {
             Card = card;
             _click = click;
-            _rank.text = card.GetRankLabel();
-            var color = library.GetSuitColor(card.Suit);
-            _rank.style.color = color;
-            _corner.style.backgroundImage = _symbol.style.backgroundImage = new StyleBackground(library.GetSuitIcon(card.Suit));
-            _corner.style.unityBackgroundImageTintColor = _symbol.style.unityBackgroundImageTintColor = color;
-            _button.style.backgroundImage = new StyleBackground(library.CardFront);
+            _skin = skin;
+            skin.Bind(_button,_rank,_symbol,card);
+            _front.EnableInClassList("ornate",skin.Id!=0);
+            _front.EnableInClassList("obsidian",skin.Finish==DeckFinish.Foil);
+            _corner.style.backgroundImage = new StyleBackground(library.GetSuitIcon(card.Suit));
+            _corner.style.unityBackgroundImageTintColor = skin.Ink(card.Suit);
             _front.Visible(true);
             SetLegal(true);
             SetInteractive(false);
@@ -94,10 +95,10 @@ namespace Spades.Runtime
                 .SetEase(ease).SetDelay(delay).SetTarget(this);
         }
 
-        public void Deal(Vector2 end,float angle,float delay,CardSpriteLibrary sprites,SpadesAudio audio,int index)
+        public void Deal(Vector2 end,float angle,float delay,SpadesAudio audio,int index)
         {
             _front.Visible(false);
-            _button.style.backgroundImage = new StyleBackground(sprites.CardBack);
+            _button.style.backgroundImage = new StyleBackground(_skin.Back);
             Pose(Vector2.zero,-18,.45f);
             bool revealed = false;
             DOVirtual.Float(0,1,DealDuration,t=>
@@ -108,7 +109,7 @@ namespace Spades.Runtime
                 if (!revealed && t>=.46f)
                 {
                     revealed = true;
-                    _button.style.backgroundImage = new StyleBackground(sprites.CardFront);
+                    _button.style.backgroundImage = new StyleBackground(_skin.Front);
                     _front.Visible(true);
                 }
                 Pose(end*travel+new Vector2(-65,45)*arc*(1-t),Mathf.Lerp(-18,angle,travel)-arc*8,

@@ -141,8 +141,8 @@ namespace Spades.Editor
                 AssetDatabase.CreateAsset(lib, LibraryPath);
             }
 
-            lib.CardFront = LoadSprite($"{ArtDir}/card_front.png");
-            lib.CardBack = LoadSprite($"{ArtDir}/card_back.png");
+            lib.Catalog = AssetDatabase.LoadAssetAtPath<CardSkinCatalog>("Assets/Spades/Art/Decks/Catalog.asset");
+            lib.Catalog.Validate();
             lib.ClubsIcon = LoadSprite($"{ArtDir}/suit_clubs.png");
             lib.DiamondsIcon = LoadSprite($"{ArtDir}/suit_diamonds.png");
             lib.HeartsIcon = LoadSprite($"{ArtDir}/suit_hearts.png");
@@ -185,12 +185,16 @@ namespace Spades.Editor
                 foreach (string field in new[] { "_document", "_classic", "_quick", "_cardSprites", "_audio", "_apiClient" })
                     if (!fields.FindProperty(field).objectReferenceValue)
                         throw new System.InvalidOperationException($"Missing controller reference {field}.");
+                var library = (CardSpriteLibrary)fields.FindProperty("_cardSprites").objectReferenceValue;
+                library.Catalog.Validate();
                 var doc = (UIDocument)fields.FindProperty("_document").objectReferenceValue;
                 if (!doc.panelSettings || !doc.visualTreeAsset || !doc.panelSettings.themeStyleSheet)
                     throw new System.InvalidOperationException("Missing panel settings, theme or visual tree.");
                 var tree = doc.visualTreeAsset.CloneTree();
                 foreach (var name in new[]{"Home","Table","Shop","Profiles","Lobby","Rankings","Bid","Leave","Results","Scores"})
                     if (tree.Q(name)==null) throw new System.InvalidOperationException($"Missing screen {name}.");
+                if (tree.Query(className:"deckTile").ToList().Count!=CosmeticsWallet.DeckCount)
+                    throw new System.InvalidOperationException("Deck tiles must match the catalog.");
                 if (tree.Query(className:"slot").ToList().Count!=18)
                     throw new System.InvalidOperationException("Expected 18 reusable UI Toolkit card slots.");
             }

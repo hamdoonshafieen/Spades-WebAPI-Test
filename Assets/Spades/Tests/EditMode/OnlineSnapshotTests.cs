@@ -5,6 +5,31 @@ namespace Spades.Tests
 {
     public sealed class OnlineSnapshotTests
     {
+        [TestCase(6, 1, false, SnapshotChange.Stale)]
+        [TestCase(7, 1, false, SnapshotChange.Refresh)]
+        [TestCase(7, 1, true, SnapshotChange.RestoreTable)]
+        [TestCase(8, 1, false, SnapshotChange.Move)]
+        [TestCase(8, 2, false, SnapshotChange.RestoreTable)]
+        [TestCase(10, 1, false, SnapshotChange.RestoreTable)]
+        public void OnlyConsecutiveMovesAnimate(int version, int hand, bool reconnecting, SnapshotChange expected)
+        {
+            var old = new OnlineSnapshot { room = "room", match = "one", version = 7, handNumber = 1 };
+            var next = new OnlineSnapshot { room = "room", match = "one", version = version, handNumber = hand };
+            Assert.AreEqual(expected, next.ChangeFrom(old, reconnecting));
+        }
+
+        [Test]
+        public void LobbyAndRematchEventsAreNotCardPlays()
+        {
+            var lobby = new OnlineSnapshot { phase = "lobby" };
+            var first = new OnlineSnapshot { match = "one", phase = "bid", version = 1 };
+            var again = new OnlineSnapshot { match = "two", phase = "bid", version = 2 };
+            Assert.AreEqual(SnapshotChange.Lobby, lobby.ChangeFrom(null, false));
+            Assert.AreEqual(SnapshotChange.NewMatch, first.ChangeFrom(lobby, false));
+            Assert.AreEqual(SnapshotChange.NewMatch, again.ChangeFrom(first, false));
+            Assert.AreEqual(SnapshotChange.NewMatch, again.ChangeFrom(null, true));
+        }
+
         [Test]
         public void EverySeatSeesOwnHandAtSouthAndPartnerAtNorth()
         {

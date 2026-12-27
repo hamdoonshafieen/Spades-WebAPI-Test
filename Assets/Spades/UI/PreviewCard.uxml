@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:VisualElement name="face" class="swatch showcase" picking-mode="Ignore">
+                <ui:Label name="rank" text="A" picking-mode="Ignore" />
+                <ui:VisualElement name="pip" class="deckPip" picking-mode="Ignore" />
+            </ui:VisualElement>
+</ui:UXML>

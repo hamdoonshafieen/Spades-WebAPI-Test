@@ -11,6 +11,7 @@
                 <ui:TextField name="name" class="input" max-length="20" />
             </ui:VisualElement>
             <ui:Button name="wallet" class="wallet paint-Wallet">
+                <ui:VisualElement class="chip" picking-mode="Ignore" />
                 <ui:Label name="balance" text="300" />
             </ui:Button>
         </ui:VisualElement>
@@ -47,7 +48,8 @@
         <ui:VisualElement class="row dock">
             <ui:Button name="tables" class="paint-Collection">
                 <ui:VisualElement name="sample" class="sample" picking-mode="Ignore" />
-                <ui:Label name="caption" text="TABLE SHOP" picking-mode="Ignore" />
+                <ui:VisualElement name="deckIcon" class="deckIcon" picking-mode="Ignore" />
+                <ui:Label name="caption" text="COLLECTION" picking-mode="Ignore" />
             </ui:Button>
             <ui:Button name="rankings" class="paint-Rankings">
                 <ui:Label name="caption" text="LEADERBOARD" picking-mode="Ignore" />

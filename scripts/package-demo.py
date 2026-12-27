@@ -12,7 +12,8 @@ FILES = (
     "worker/schema.sql", "worker/wrangler.example.toml",
 )
 PATTERNS = (
-    "docs/*.md", "docs/main-menu.png", "Assets/*.meta", "Assets/DefaultVolumeProfile.asset",
+    "docs/*.md", "docs/decks.png", "docs/media/*.jpg", "docs/media/preview.webp", "docs/media/spades-android.mp4",
+    "Assets/*.meta", "Assets/DefaultVolumeProfile.asset",
     "Assets/UniversalRenderPipelineGlobalSettings.asset", "Assets/Spades/**/*", "Assets/Resources/**/*",
     "Assets/Plugins/Demigiant.meta", "Assets/Plugins/Demigiant/DOTween.meta",
     "Assets/Plugins/Demigiant/DOTween/**/*",

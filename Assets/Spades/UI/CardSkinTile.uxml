@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Spades.uss" />
+    <ui:Button name="choose" class="skin deckTile paint-Tile">
+        <ui:VisualElement name="fan" class="miniFan" picking-mode="Ignore">
+            <ui:VisualElement name="ace" class="swatch leftCard" picking-mode="Ignore">
+                <ui:Label name="rank" text="A" picking-mode="Ignore" />
+                <ui:VisualElement name="pip" class="deckPip" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="queen" class="swatch rightCard" picking-mode="Ignore">
+                <ui:Label name="rank" text="A" picking-mode="Ignore" />
+                <ui:VisualElement name="pip" class="deckPip" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="backArt" class="swatch backArt" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label name="deckName" text="Classic" />
+        <ui:VisualElement class="row money"><ui:VisualElement class="chip" picking-mode="Ignore" /><ui:Label name="price" class="gold" text="300" /></ui:VisualElement>
+    </ui:Button>
+</ui:UXML>

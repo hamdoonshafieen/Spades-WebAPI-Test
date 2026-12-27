@@ -4,6 +4,8 @@ The same table supports public matchmaking and private rooms. Each guest sees th
 
 ## Joining a table
 
+While you wait, each connected player’s selected portrait appears in their seat. Your seat is marked **YOU** in gold. Other players show their nicknames, and vacant seats show **OPEN**.
+
 | Entry | How the game starts |
 |---|---|
 | **Find Match** | [MatchQueue](../worker/src/online.js) groups guests by mode. Four seats start immediately. Bots fill vacancies after 15 seconds. |
@@ -18,6 +20,8 @@ The same table supports public matchmaking and private rooms. Each guest sees th
 4. [OnlineSnapshot](../Assets/Spades/Scripts/Core/OnlineSnapshot.cs) rotates seats and teams into the local perspective. Unity renders the result with the same card pool and HUD used for solo play.
 
 ## Reconnection and results
+
+The [snapshot tests](../Assets/Spades/Tests/EditMode/OnlineSnapshotTests.cs) use a player at version 7. Version 8 can animate as a single move within the same hand. Version 10 requires restoring the hand and current trick because the client missed intermediate moves. Another version 7 can update presence or rematch votes without playing a card again. During reconnect, even version 7 restores the table. Older versions from the same room are ignored.
 
 [OnlineConnection](../Assets/Spades/Scripts/Runtime/Networking/OnlineConnection.cs) chooses the retry path based on whether the client has received a room snapshot.
 

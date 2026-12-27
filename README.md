@@ -1,62 +1,67 @@
-# Spades | Unity mobile card game
+# Spades · Unity mobile card game
 
-**How much of partnership Spades can fit into seven tricks?** This portrait mobile prototype puts a full match and a single-hand variant on the same table. Both support solo play with three bots, public matchmaking and private rooms.
+A four-player partnership game for Android with solo bots, public matchmaking and private rooms. **Classic** plays to 250 points. **Quick** keeps the same partnerships and trump rules but gives each player seven cards and one hand to win.
 
-I built the first playable version in approximately **three hours**, including the rules, bots, touch controls, audio and a leaderboard. I added Quick Spades, online rooms and optional playtest metrics in later iterations.
+**[▶ Android gameplay · 54 seconds · MP4](docs/media/spades-android.mp4)** · [Try a hand](#try-a-hand) · [Engineering walkthrough](#engineering-walkthrough)
 
-**Unity 6000.7.0f1 · C# · UI Toolkit · URP · DOTween · WebSockets · Cloudflare Workers · D1**
+<p align="center">
+  <a href="docs/media/main-menu.jpg"><img src="docs/media/main-menu.jpg" width="30%" alt="Android home screen with online and solo modes"></a>
+  <a href="docs/media/spades-android.mp4"><img src="docs/media/preview.webp" width="30%" alt="Eight seconds of Android gameplay. Open the full recording"></a>
+  <a href="docs/media/follow-suit.jpg"><img src="docs/media/follow-suit.jpg" width="30%" alt="Spades broken with legal cards highlighted"></a>
+</p>
 
-[Main menu preview](docs/main-menu.png) · [Design case study](docs/CASE_STUDY.md) · [AI-assisted development](docs/AI_WORKFLOW.md) · [C# architecture](docs/ARCHITECTURE.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Android build](docs/HANDOFF.md)
+<details>
+<summary>More screenshots · Trick results, leaderboard and deck collection</summary>
 
-## Play a hand
+<p align="center">
+  <a href="docs/media/ruby-table.jpg"><img src="docs/media/ruby-table.jpg" width="30%" alt="Following clubs on the red table"></a>
+  <a href="docs/media/trick-result.jpg"><img src="docs/media/trick-result.jpg" width="30%" alt="West wins a trick of diamonds"></a>
+  <a href="docs/media/trick-win.jpg"><img src="docs/media/trick-win.jpg" width="30%" alt="Partner collects a trick"></a>
+</p>
+<p align="center">
+  <a href="docs/media/leaderboard.jpg"><img src="docs/media/leaderboard.jpg" width="30%" alt="Leaderboard with scores and wins"></a>
+  <a href="docs/decks.png"><img src="docs/decks.png" width="30%" alt="Deck collection in the Unity Editor"></a>
+</p>
 
-Open [Spades.unity](Assets/Spades/Scenes/Spades.unity) in Unity and press **Play** in portrait orientation. Tap your portrait to change it or edit your name beside it. Choose **Play Online** for matchmaking and private rooms, or pick **Classic** or **Quick** under **Play Solo** to play with bots. Quick takes one hand.
+</details>
 
-The bottom row lets you open the **Table Shop**, check the **Leaderboard** or toggle sound. The shop icon previews your equipped table. The leaderboard has separate tabs for Solo Classic, Online Classic and Online Quick.
+I built the Unity 6 client (C#, UI Toolkit, DOTween) and a Cloudflare backend (Workers, WebSockets, D1) with [AI-assisted development](docs/AI_WORKFLOW.md). The main engineering challenge was keeping a familiar table across two execution models. In solo play, C# resolves each trick locally. Online, a Durable Object validates moves, owns the clock and sends each player a private view.
 
-1. Bid how many tricks you expect to win. Your partner sits opposite you.
-2. Tap a highlighted card. Follow the led suit when possible. Spades trump the other suits.
-3. Tap **Scores** to review the scoring rules or browse completed hands. At the end of a match, **Play Again** starts another local match or casts a rematch vote online.
+[Design case study](docs/CASE_STUDY.md) · [Architecture](docs/ARCHITECTURE.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Build and tests](docs/HANDOFF.md) · [Backend](worker/README.md)
 
-Between Classic hands, the scoreboard shows both teams’ updated totals, bags and lead. Use the arrows to compare tricks, bids, contract points, Nil and bag penalties across hands. Tap **Next Hand** in solo play. Online, the next hand starts automatically.
+## Try a hand
 
-Tap **Menu** during play to choose **Keep Playing** or **Leave**. Solo play pauses while you decide. Online, the [server clock](docs/MULTIPLAYER.md) keeps running, even with the scoreboard or leave prompt open.
+1. Open the repository root in **Unity 6000.7.0f1** and load [Spades.unity](Assets/Spades/Scenes/Spades.unity). Use a portrait Game view.
+2. For offline play, clear **Base Url** on **SpadesServices → SpadesApiClient** before pressing **Play**. The saved scene points to a demo service. Completed standard solo Classic games submit a nickname, portrait ID and match summary by default. Optional playtest recording is off.
+3. Choose **Play Solo → Quick**. Bid the tricks you expect to take, then play a highlighted card. Your partner sits opposite you. Open **Scores** to check the scoring rules.
 
-For multiplayer, choose **Play Online**, select the mode and tap **Find Match**. A full table starts immediately. Bots fill open seats after 15 seconds. **Create Private Room** gives friends an eight-character invite code.
+For a second pass, try **Play Online → Create Private Room** with the backend enabled. Invite a second player or start with bots. In **Collection**, preview a deck against the equipped table, flip a card and try its landing effect. [Full play guide](docs/PLAYING.md)
 
-| Rule | Classic | Quick |
+## Engineering walkthrough
+
+| Question | Implementation | Evidence |
 |---|---|---|
-| Deck | 52 cards | 28 cards, 8 through Ace |
-| Match | First to 250 points, ties continue | One hand, draws allowed |
-| Decision time | 20 seconds | 10 seconds |
-| Bidding | Nil through 13 | At least one each, seven per team at most |
-| Rankings | Local and online, scored separately | Online only |
+| What happens when the first partner wants all seven tricks? | [Quick bid limits](Assets/Spades/Scripts/Core/GameTypes.cs) reserve one for the partner who still has to bid. | [Bidding and simulation tests](Assets/Spades/Tests/EditMode/QuickTests.cs) |
+| What if a reconnect skips two plays? | [Snapshot classification](Assets/Spades/Scripts/Core/OnlineSnapshot.cs) tells the [session](Assets/Spades/Scripts/Runtime/Networking/OnlineSession.cs) when to restore the table. | [Transition tests](Assets/Spades/Tests/EditMode/OnlineSnapshotTests.cs) and [four-client WebSocket test](worker/integration/sockets.js) |
+| Can a second tap charge for the same deck twice? | The [dialog](Assets/Spades/Scripts/Runtime/UI/PurchaseDialog.cs) consumes its pending action once. The [wallet](Assets/Spades/Scripts/Core/CosmeticsWallet.cs) rechecks price and ownership before saving. | [Purchase, migration and retry tests](Assets/Spades/Tests/EditMode/CosmeticsWalletTests.cs) |
+| How are cards animated on mobile? | [UI Toolkit templates](Assets/Spades/UI/Table.uxml) define 18 reusable slots. [Card motion](Assets/Spades/Scripts/Runtime/Cards/CardView.cs) and the trail sample the same flight curve. | [Rendering decisions and measurements](docs/PERFORMANCE.md) |
 
-## Chips and table skins
+### A design decision measured in simulation
 
-Tap your chip balance or **Table Shop** on the main menu to preview nine tables. Classic is free. You start with **300 chips**, enough for Jade Lotus (200) or Ruby Club (300). Select a design to see its price and the balance you would have left. **Buy & Equip** unlocks it immediately. Switching between owned tables is free.
+On **1,000 paired Quick deals**, the Classic bid estimate missed 1,139 of 2,000 team contracts. The Quick estimate missed 732. Both runs used the same deals and card-play policy. The difference was **407 fewer misses**. Lower bids can also leave points on the table, so the [experiment](docs/EXPERIMENTS.md) measures bidding behavior. The [playtest plan](docs/PLAYTESTS.md) covers player comprehension and replay.
 
-| Completed match | Win | Loss or draw |
-|---|---:|---:|
-| Quick | 50 chips | 25 chips |
-| Classic | 200 chips | 100 chips |
+## Verify the project
 
-The chip stack beside your name shows your current balance. Solo and online matches pay the same rewards. Leaving early earns nothing. The results screen shows your reward. Chips, purchases and the equipped table are saved on this device and shared across nicknames. Clearing app data resets them. Skins change only your view of the table.
+The [C# core](Assets/Spades/Scripts/Core/Spades.Core.asmdef) has no Unity engine dependency. With .NET 8, run the rules, bots, wallet and snapshot tests from the repository root.
 
-## Editing the interface
+```sh
+dotnet test scripts/CoreTests.csproj --configuration Release
+```
 
-Open [Spades.uxml](Assets/Spades/UI/Spades.uxml) in UI Builder to see the document hierarchy. Each screen has its own UXML template in [Assets/Spades/UI](Assets/Spades/UI). Edit shared styles in [Spades.uss](Assets/Spades/UI/Spades.uss). The [handoff](docs/HANDOFF.md) covers previewing screens and testing changes.
+The [CI workflow](.github/workflows/checks.yml) also runs Worker tests, a local WebSocket scenario and a source packaging check. [Setup and Android build instructions](docs/HANDOFF.md) include the exact commands.
 
-## Engineering highlights
+## Scope and limits
 
-- **Game design.** Across 1,000 paired deals, the [Quick bidding policy](docs/EXPERIMENTS.md) reduced missed bot contracts from 58.4% to 36.6%. The comparison holds the deals and card-play logic constant.
-- **Unity.** A [plain C# engine](Assets/Spades/Scripts/Core/SpadesGameEngine.cs) handles local rules. Local and online sessions share [pooled card views](Assets/Spades/Scripts/Runtime/Cards/CardTablePresenter.cs), the HUD and [mobile rendering settings](docs/PERFORMANCE.md).
-- **Card motion.** Cards lift, follow a curved path and settle onto the felt. A moving highlight marks the winning card before the trick stacks and slides toward the winner. Preview the [table effects](docs/ARCHITECTURE.md#card-motion-and-effects) in Play Mode.
-- **Multiplayer.** The [room server](worker/src/gameRoom.js) validates moves, schedules turns and sends each guest a private view. The [backend](worker/README.md) keeps server-scored rankings separate from self-reported local scores.
-- **Iteration.** [Optional metrics](docs/PLAYTESTS.md) capture time to first action, completion and immediate replay. [CI](.github/workflows/checks.yml) exercises the rules, SQLite queries, WebSocket sessions and source packaging.
-
-Earlier builds were tested on an Android phone and tablet. The current card effects have been checked in Unity Play Mode. Android verification is pending.
-
-## Demo data
-
-The saved scene points to a demo service. Local Classic submits a nickname, portrait ID and match summary on completion. Online rankings group guests by nickname. Playtest recording is off by default. For offline play, clear **Base Url** on **SpadesServices → SpadesApiClient**.
+- **Authority.** Online rooms calculate scores from accepted moves. Solo Classic scores are self-reported and ranked separately. Guests with identical names share a leaderboard entry.
+- **Persistence.** Chips and cosmetics live in PlayerPrefs on one device. There is no account sync or protection against local save edits.
+- **Validation.** The latest review covered Unity Edit Mode, Play Mode, Android C# compilation and local Worker tests. Earlier builds ran on an Android phone and tablet. The latest client still needs a physical-device pass, particularly reconnects across network changes.

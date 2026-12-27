@@ -2,6 +2,8 @@ using System;
 
 namespace Spades.Core
 {
+    public enum SnapshotChange { Stale, Lobby, NewMatch, RestoreTable, Move, Refresh }
+
     // The server projects only the authenticated seat's hand. Rotate seats and teams
     // once at this boundary so both sets of presenters always put the player south.
 #pragma warning disable CS0649
@@ -32,6 +34,20 @@ namespace Spades.Core
         public Hand[] history;
         public int Local(int absolute) => (absolute - seat + 4) % 4;
         public int Winner => winner < 0 ? winner : winner ^ (seat & 1);
+
+        // A version advances on a move, not on a presence change or a rematch vote.
+        // Only adjacent versions within the same hand can be animated as one move.
+        public SnapshotChange ChangeFrom(OnlineSnapshot previous, bool reconnecting)
+        {
+            if (previous != null && room == previous.room && version < previous.version)
+                return SnapshotChange.Stale;
+            if (phase == "lobby") return SnapshotChange.Lobby;
+            if (previous == null || room != previous.room || match != previous.match)
+                return SnapshotChange.NewMatch;
+            if (reconnecting || handNumber != previous.handNumber || version > previous.version + 1)
+                return SnapshotChange.RestoreTable;
+            return version == previous.version ? SnapshotChange.Refresh : SnapshotChange.Move;
+        }
 
         public void Project(SpadesGameState s)
         {
