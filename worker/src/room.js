@@ -1,5 +1,8 @@
 import { start, move, collect, deal, autoMove } from "./game.js";
 
+const BOT_TURN_MS = 580;
+const PHASE_DELAY_MS = { collect:1400, between:6500, done:120000 };
+
 export const BACKFILL_MS = 15000;
 export const code = () => crypto.randomUUID().slice(0,8).toUpperCase();
 export function lobby(id, quick, invite, now) {
@@ -36,9 +39,8 @@ function begin(g, now) {
 
 function advance(g,now) {
   g.version++;
-  const delays = { collect:1750, between:6500, done:120000 };
   const human = g.players[g.turn].online;
-  g.deadline = now + (delays[g.phase] ?? (human ? (g.quick ? 10000 : 20000) : 900));
+  g.deadline = now + (PHASE_DELAY_MS[g.phase] ?? (human ? (g.quick ? 10000 : 20000) : BOT_TURN_MS));
 }
 
 export function command(g,seat,msg,now) {

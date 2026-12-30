@@ -32,6 +32,29 @@ test("the public deadline fills empty seats and does not leak the remaining deal
   assert.equal(g.turn,2);
 });
 
+test("Quick and Classic match solo bot pacing and preserve human deadlines", () => {
+  for (const quick of [true,false]) {
+    const g = create(quick);
+    let now = g.deadline;
+    expire(g,now);
+    // The first three seats to bid and play are bots. Seat zero is human.
+    for (const phase of ["bid","play"]) {
+      for (const seat of [1,2,3,0]) {
+        assert.equal(g.phase,phase);
+        assert.equal(g.turn,seat);
+        now += seat === 0 ? (quick ? 10000 : 20000) : 580;
+        assert.equal(g.deadline,now);
+        expire(g,now);
+      }
+    }
+    assert.equal(g.deadline,now + 1400);
+    expire(g,now + 1399);
+    assert.equal(g.phase,"collect");
+    expire(g,now + 1400);
+    assert.equal(g.phase,"play");
+  }
+});
+
 test("private owner starts, stale moves fail and reconnect restores the same seat", () => {
   const g = lobby("1234ABCD",true,true,0);
   join(g,guest(1),0);

@@ -49,6 +49,13 @@ namespace Spades.Runtime
 
         private void Start()
         {
+            if (Application.isMobilePlatform)
+            {
+                Application.targetFrameRate = 60;
+                if (!_paused) Time.timeScale = 1f;
+                else _previousScale = 1f;
+            }
+
             if (!_document || !_document.panelSettings || !_document.visualTreeAsset ||
                 !_classic || !_quick || _classic.Quick || !_quick.Quick || !_audio || !_cardSprites || !_apiClient)
                 throw new InvalidOperationException("Assign the UI document, mode configs and services.");
@@ -95,7 +102,6 @@ namespace Spades.Runtime
                 _metrics, _audio);
             if (_recordPlaytests && _apiClient != null && _apiClient.IsConfigured)
                 _metrics.Enable(_apiClient);
-            if (Application.isMobilePlatform) Application.targetFrameRate = 60;
 
             _engine.OnHandDealt += _turns.Deal;
             _engine.OnBidPlaced += _turns.BidPlaced;

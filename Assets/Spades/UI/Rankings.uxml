@@ -17,7 +17,7 @@
             </ui:VisualElement>
             <ui:Label name="status" class="mint sub" text="" />
             <ui:VisualElement name="columns" class="row columns">
-                <ui:Label class="number" text="#" />
+                <ui:Label class="number" text="Rank" />
                 <ui:Label class="player" text="PLAYER" />
                 <ui:Label class="metric" text="WINS" />
                 <ui:Label class="metric" text="GAMES" />

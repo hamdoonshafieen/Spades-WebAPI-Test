@@ -13,6 +13,19 @@ using UnityEngine.Rendering.Universal;
 
 namespace Spades.Editor
 {
+    // Applies to both the Build Profiles window and scripted Android builds.
+    internal sealed class AndroidClockCheck : UnityEditor.Build.IPreprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnPreprocessBuild(UnityEditor.Build.Reporting.BuildReport report)
+        {
+            if (report.summary.platform == BuildTarget.Android && Time.timeScale != 1f)
+                throw new UnityEditor.Build.BuildFailedException(
+                    $"Android build stopped at time scale {Time.timeScale}. Set Project Settings > Time > Time Scale to 1.");
+        }
+    }
+
     /// <summary>
     /// Wires the authored UI Toolkit document and game services into the demo scene.
     /// Run via Tools -> Spades -> Build Demo Scene.
